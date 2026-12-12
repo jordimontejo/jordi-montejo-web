@@ -364,15 +364,15 @@
 (function () {
   'use strict';
 
-  /* 35 works: 34 photos (file, aspect w/h) and one video, last. The
+  /* 36 works: 34 photos (file, aspect w/h) and two videos. The
      five night photos in black and white (noche-*.jpg) are mixed
      through the set rather than grouped; the cathedral at night and
      the rainy bus shelter carry big:true so they travel in the wide
-     protagonist columns. The video travels as a short silent loop
+     protagonist columns. Each video travels as a short silent loop
      (preview + poster); the full film with sound (full) only loads
      in the lightbox. Plus one presentation cell (portrait + name)
      that travels with the collage like another work but is not part
-     of the 33: no lightbox, no counter. */
+     of the 36: no lightbox, no counter. */
   var PHOTOS = [
     {f:'DSCF0968.jpg',a:1.5004},
     {f:'DSCF0026_copia.jpg',a:1.5000},
@@ -396,6 +396,7 @@
     {f:'DSCF0217_copy.jpg',a:1.5002},
     {f:'DSCF0307.jpg',a:0.6667},
     {f:'DSCF0324.jpg',a:1.4998},
+    {v:true,preview:'video-moll-preview.mp4',full:'video-moll.mp4',poster:'video-moll-poster.jpg',a:1.7778},
     {f:'sombra_ventana.jpg',a:0.6665},
     {f:'noche-esquina.jpg',a:0.6664},
     {f:'DSCF0405.jpg',a:1.5003},
@@ -410,7 +411,8 @@
     {f:'DSCF1672_copia.jpg',a:1.4996},
     {v:true,preview:'video-mar-preview.mp4',full:'video-mar.mp4',poster:'video-mar-poster.jpg',a:1.7778}
   ];
-  var VIDEO = PHOTOS.length - 1; /* index of the video work */
+  var VIDEOS = PHOTOS.map(function (p, i) { return p.v ? i : -1; })
+    .filter(function (i) { return i !== -1; }); /* video work indices */
   var TEXT = PHOTOS.length; /* index of the presentation cell */
   /* Cell aspect (w/h): near square, tall enough for the portrait on top
      and the name block below to breathe. */
@@ -428,9 +430,9 @@
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
-  /* Build the 34 photo figures and the video figure once, plus the
+  /* Build the 34 photo figures and the two video figures once, plus the
      title cell. Nothing is cloned. */
-  var previewVideo = null;
+  var previewVideos = [];
   var els = PHOTOS.map(function (p, i) {
     var fig = document.createElement('figure');
     fig.className = 'photo';
@@ -456,7 +458,7 @@
       badge.setAttribute('aria-hidden', 'true');
       badge.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.8 L8.2 5 L3 8.2 Z" fill="#141310"/></svg>';
       fig.appendChild(badge);
-      previewVideo = vid;
+      previewVideos.push({ index: i, video: vid });
     } else {
       var img = document.createElement('img');
       img.src = 'assets/' + p.f;
@@ -513,12 +515,12 @@
 
   /* Assign items to columns balancing column heights. A photo's height
      depends on its column's width factor. The title cell is pinned to a
-     wide protagonist column and the video to the widest remaining one,
-     so the film always travels big; the big:true night photos share
-     those two wide columns, so they always travel large too. None of
+     wide protagonist column and each video to a widest remaining one,
+     so both films always travel big; the big:true photos share
+     those wide columns, so they always travel large too. None of
      the pinned works is moved by the search. */
   function isPinned(k) {
-    return k === TEXT || k === VIDEO || !!(PHOTOS[k] && PHOTOS[k].big);
+    return k === TEXT || !!(PHOTOS[k] && (PHOTOS[k].v || PHOTOS[k].big));
   }
   function partition(ncols, cw, factors) {
     function ph(k, c) { return cw * factors[c] / ASPECTS[k]; }
@@ -528,16 +530,19 @@
     var wide = 0;
     for (c = 1; c < ncols; c++) if (factors[c] > factors[wide]) wide = c;
     cols[wide].push(TEXT); sums[wide] += ph(TEXT, wide);
-    var vcol = -1;
-    for (c = 0; c < ncols; c++) {
-      if (c === wide) continue;
-      if (vcol === -1 || factors[c] > factors[vcol]) vcol = c;
-    }
-    if (vcol === -1) vcol = wide;
-    cols[vcol].push(VIDEO); sums[vcol] += ph(VIDEO, vcol);
-    /* Protagonist photos: first into the title's wide column, second
-       into the video's, so both stay large at any viewport width. */
-    var bigCols = [wide, vcol], bigSeen = 0;
+    var videoCols = [];
+    var byWidth = [];
+    for (c = 0; c < ncols; c++) if (c !== wide) byWidth.push(c);
+    byWidth.sort(function (x, y) { return factors[y] - factors[x]; });
+    if (!byWidth.length) byWidth = [wide];
+    VIDEOS.forEach(function (videoIndex, vi) {
+      var vcol = byWidth[Math.min(vi, byWidth.length - 1)];
+      videoCols.push(vcol);
+      cols[vcol].push(videoIndex); sums[vcol] += ph(videoIndex, vcol);
+    });
+    /* Protagonist photos share the title and video columns, so they
+       stay large at any viewport width. */
+    var bigCols = [wide].concat(videoCols), bigSeen = 0;
     PHOTOS.forEach(function (p, k) {
       if (!p.big) return;
       var bc = bigCols[Math.min(bigSeen++, bigCols.length - 1)];
@@ -629,23 +634,18 @@
     for (c = 0; c < ncols; c++) {
       var col = part.cols[c].slice();
       /* Shuffle order inside the column and give each column its own phase.
-         The title cell and the video lead their columns near the top so
-         both greet on load. */
+         The title cell and the videos lead their columns near the top so
+         they greet on load. */
       for (i = col.length - 1; i > 0; i--) {
         var j = Math.floor(rng() * (i + 1));
         var tmp = col[i]; col[i] = col[j]; col[j] = tmp;
       }
-      var hasTitle = col.indexOf(TEXT) !== -1;
-      var hasVideo = col.indexOf(VIDEO) !== -1;
-      if (hasTitle) {
-        col.splice(col.indexOf(TEXT), 1);
-        col.unshift(TEXT);
-      }
-      if (hasVideo) {
-        col.splice(col.indexOf(VIDEO), 1);
-        col.unshift(VIDEO);
-      }
-      var y = (hasTitle || hasVideo) ? topbar.offsetHeight + GAP : rng() * H;
+      var leads = [TEXT].concat(VIDEOS).filter(function (k) {
+        return col.indexOf(k) !== -1;
+      });
+      leads.forEach(function (k) { col.splice(col.indexOf(k), 1); });
+      for (i = leads.length - 1; i >= 0; i--) col.unshift(leads[i]);
+      var y = leads.length ? topbar.offsetHeight + GAP : rng() * H;
       col.forEach(function (k) {
         var w = colW[c], h = w / ASPECTS[k];
         baseX[k] = x0;
@@ -727,22 +727,24 @@
     targetY = Math.sin(heading) * speed;
   }
 
-  /* The silent loop only plays while it is on screen and the lightbox
-     is closed, so it never spends battery or data off-stage. */
+  /* Each silent loop only plays while it is on screen and the
+     lightbox is closed, so it never spends battery or data off-stage. */
   function syncPreview() {
-    if (!previewVideo) return;
-    var onScreen = curX[VIDEO] < window.innerWidth &&
-                   curX[VIDEO] + itemW[VIDEO] > 0 &&
-                   curY[VIDEO] < window.innerHeight &&
-                   curY[VIDEO] + itemH[VIDEO] > 0;
-    if (!lbOpen && !reduced && onScreen) {
-      if (previewVideo.paused) {
-        var pr = previewVideo.play();
-        if (pr && pr.catch) pr.catch(function () {});
+    previewVideos.forEach(function (entry) {
+      var k = entry.index, vid = entry.video;
+      var onScreen = curX[k] < window.innerWidth &&
+                     curX[k] + itemW[k] > 0 &&
+                     curY[k] < window.innerHeight &&
+                     curY[k] + itemH[k] > 0;
+      if (!lbOpen && !reduced && onScreen) {
+        if (vid.paused) {
+          var pr = vid.play();
+          if (pr && pr.catch) pr.catch(function () {});
+        }
+      } else if (!vid.paused) {
+        vid.pause();
       }
-    } else if (!previewVideo.paused) {
-      previewVideo.pause();
-    }
+    });
   }
 
   /* ---------- Main loop ---------- */
@@ -943,6 +945,7 @@
          still refuses, the native controls are there to press play. */
       lbImg.hidden = true;
       lbVideo.hidden = false;
+      lbVideo.poster = 'assets/' + p.poster;
       lbVideo.src = 'assets/' + p.full;
       lbVideo.muted = false;
       var pr = lbVideo.play();
