@@ -1,0 +1,1194 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Jordi Montejo — Fotografía</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #f6f4ef;
+    --paper-deep: #f0ede4;
+    --ink: #141310;
+    --ink-soft: rgba(20, 19, 16, 0.62);
+    --hairline: rgba(20, 19, 16, 0.14);
+    --serif: "Libre Baskerville", Baskerville, Georgia, serif;
+    --sans: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ---------- Collage ---------- */
+  #stage {
+    position: fixed; inset: 0;
+    overflow: hidden;
+    background: var(--paper);
+    touch-action: none;
+    user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: none;
+  }
+  #stage figure.photo {
+    position: absolute; left: 0; top: 0;
+    display: block;
+    overflow: hidden;
+    background: var(--paper-deep);
+    box-shadow: 0 1px 2px rgba(20, 19, 16, 0.05),
+                0 16px 40px rgba(20, 19, 16, 0.07);
+    z-index: 1;
+    will-change: transform;
+  }
+  #stage figure.photo img,
+  #stage figure.photo video {
+    display: block;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* The silent loop never takes the pointer itself: taps and drags land
+     on the figure, exactly like a photo. */
+  #stage figure.photo video { pointer-events: none; }
+  /* Noticeable but elegant zoom inside the frame on hover (mouse only);
+     the figure clips it, so neighbours are never covered. */
+  @media (hover: hover) and (pointer: fine) {
+    #stage figure.photo:hover img,
+    #stage figure.photo:hover video { transform: scale(1.1); }
+  }
+  /* Small paper disc marking the living photo: it plays with sound
+     when opened. */
+  #stage figure.photo .v-badge {
+    position: absolute; left: 12px; bottom: 12px; z-index: 2;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(246, 244, 239, 0.88);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+    box-shadow: 0 1px 4px rgba(20, 19, 16, 0.18);
+  }
+  #stage figure.photo .v-badge svg {
+    width: 9px; height: 9px; display: block; margin-left: 1px;
+  }
+  #stage figure.photo:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+  /* Presentation cell that travels with the collage: portrait on top,
+     name and «fotografía» below, on the same paper card */
+  #title-cell {
+    position: absolute; left: 0; top: 0; z-index: 1;
+    display: flex; flex-direction: column;
+    padding: 0.55em;
+    background: var(--paper-deep);
+    border: 1px solid var(--hairline);
+    box-shadow: 0 1px 2px rgba(20, 19, 16, 0.05),
+                0 16px 40px rgba(20, 19, 16, 0.07);
+    will-change: transform;
+  }
+  #title-cell .t-photo {
+    flex: 1 1 auto; min-height: 0;
+    overflow: hidden;
+    background: #111;
+  }
+  #title-cell .t-photo img {
+    display: block;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    /* The cell gives the photo a near-3:2 area, so barely anything is
+       cropped; if it is, keep his face and the camera he holds. */
+    object-position: 38% 35%;
+  }
+  #title-cell .t-text { flex: none; margin-top: 0.52em; text-align: center; }
+  #title-cell .t-name {
+    font-family: var(--serif);
+    font-size: 0.72em; font-weight: 400; font-style: normal;
+    line-height: 1.15; letter-spacing: 0;
+    margin: 0 0 0.42em;
+    white-space: nowrap;
+  }
+  #title-cell .t-rule { height: 1px; background: var(--ink); opacity: 0.75; }
+  #title-cell .t-foot {
+    margin-top: 1.15em;
+    font-size: 0.17em; font-weight: 500;
+    letter-spacing: 0.34em; text-indent: 0.34em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+
+  /* Paper grain over everything photographic, under the chrome */
+  #grain {
+    position: fixed; inset: -50%; z-index: 25;
+    pointer-events: none;
+    opacity: 0.05; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- Top bar: paper veil, opaque at the top and fading
+     to fully transparent below, blur fading with it, no hard edge ---------- */
+  #topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+    height: calc(42px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) 26px 0;
+    display: flex; align-items: center; justify-content: flex-start;
+    gap: 18px;
+    pointer-events: none;
+  }
+  #topbar::before {
+    content: "";
+    position: absolute; top: 0; left: 0; right: 0; z-index: 0;
+    height: calc(84px + env(safe-area-inset-top, 0px));
+    background: linear-gradient(to bottom,
+      rgba(246, 244, 239, 0.95) 0%,
+      rgba(246, 244, 239, 0.88) 36%,
+      rgba(246, 244, 239, 0.44) 68%,
+      rgba(246, 244, 239, 0) 100%);
+    -webkit-backdrop-filter: blur(12px) saturate(1.35);
+    backdrop-filter: blur(12px) saturate(1.35);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 42%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 42%, transparent 100%);
+    pointer-events: none;
+  }
+  #wordmark, #links { position: relative; z-index: 1; }
+  #wordmark {
+    font-family: var(--serif);
+    font-size: 17px; font-weight: 400; font-style: normal;
+    letter-spacing: 0.01em;
+    line-height: 1; white-space: nowrap;
+  }
+  #links { display: flex; align-items: center; gap: 4px; }
+  #links a {
+    color: var(--ink); text-decoration: none;
+    display: flex; align-items: center; justify-content: center;
+    width: 30px; height: 38px;
+    pointer-events: auto; cursor: none;
+    transition: opacity 0.18s ease;
+  }
+  #links a svg { width: 17px; height: 17px; display: block; }
+  #links a:hover { opacity: 0.55; }
+  #links a:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+
+  @media (max-width: 760px) {
+    #topbar { height: calc(40px + env(safe-area-inset-top, 0px)); padding-left: 18px; padding-right: 14px; gap: 14px; }
+    #wordmark { font-size: 16px; }
+    #topbar::before { height: calc(76px + env(safe-area-inset-top, 0px)); }
+  }
+
+  /* ---------- Cursor: one small black circle everywhere, with a thin
+     white rim and a white centre dot so it never gets lost — on the
+     paper the black core reads, on dark photos the white rim and dot
+     do ---------- */
+  @media (hover: hover) and (pointer: fine) {
+    body, body * { cursor: none !important; }
+  }
+  #disc {
+    position: fixed; left: 0; top: 0; z-index: 200;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--ink);
+    border: 1.5px solid #fff;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-100px, -100px) translate(-50%, -50%);
+    transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                height 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.18s ease;
+  }
+  #disc::after {
+    content: "";
+    position: absolute; left: 50%; top: 50%;
+    width: 2px; height: 2px; border-radius: 50%;
+    background: #fff;
+    transform: translate(-50%, -50%);
+    transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                height 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #disc.on { opacity: 1; }
+  /* Slightly larger over anything clickable, rim and dot kept in
+     proportion */
+  #disc.grow { width: 14px; height: 14px; }
+  #disc.grow::after { width: 2.5px; height: 2.5px; }
+
+  /* ---------- Lightbox: plain overlay, no animation ---------- */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 100;
+    display: none;
+    align-items: center; justify-content: center;
+    background: var(--paper);
+    cursor: none;
+  }
+  #lightbox.open { display: flex; }
+  /* The wrapper shrink-wraps the work so the video's own fullscreen
+     button can sit in its corner, and it is the element that goes
+     truly fullscreen when the browser allows it. */
+  #lb-media-wrap {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    max-width: min(90vw, 1500px);
+    max-height: 80dvh;
+  }
+  #lb-img, #lb-video {
+    max-width: min(90vw, 1500px);
+    max-height: 80dvh;
+    object-fit: contain;
+    display: block;
+    box-shadow: 0 2px 6px rgba(20, 19, 16, 0.06),
+                0 30px 80px rgba(20, 19, 16, 0.12);
+  }
+  #lb-video { background: #111; }
+  #lb-img[hidden], #lb-video[hidden] { display: none; }
+  #lb-video:focus { outline: none; }
+  #lb-video:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+  /* Own fullscreen button for the film: a small paper disc in its top
+     corner, clear of the native control bar along the bottom. It
+     stays visible in real and pseudo fullscreen, where it becomes
+     the way back out. */
+  #lb-fullscreen {
+    position: absolute; top: 12px; right: 12px; z-index: 4;
+    width: 40px; height: 40px; border-radius: 50%;
+    border: none; cursor: none;
+    background: rgba(246, 244, 239, 0.88);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 1px 4px rgba(20, 19, 16, 0.22);
+    transition: opacity 0.18s ease, background 0.18s ease;
+  }
+  #lb-fullscreen[hidden] { display: none; }
+  #lb-fullscreen:hover { background: rgba(246, 244, 239, 0.98); }
+  #lb-fullscreen:focus { outline: none; }
+  #lb-fullscreen:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
+  #lb-fullscreen svg { width: 17px; height: 17px; display: block; }
+  #lb-fullscreen .icon-compress { display: none; }
+  #lb-fullscreen.is-active .icon-expand { display: none; }
+  #lb-fullscreen.is-active .icon-compress { display: block; }
+  /* Real fullscreen: the wrapper fills the screen on black and the
+     film letterboxes inside it, native controls included. */
+  #lb-media-wrap:fullscreen,
+  #lb-media-wrap:-webkit-full-screen {
+    width: 100%; height: 100%;
+    max-width: none; max-height: none;
+    background: #000;
+  }
+  #lb-media-wrap:fullscreen #lb-video,
+  #lb-media-wrap:-webkit-full-screen #lb-video {
+    width: 100%; height: 100%;
+    max-width: none; max-height: none;
+    object-fit: contain;
+    box-shadow: none;
+  }
+  /* Pseudo fullscreen, for when the surrounding frame refuses the
+     Fullscreen API (as embedded viewers often do): the film takes
+     the whole viewport on black, chrome hidden, same button and
+     Escape to come back. */
+  #lightbox.pseudo-fullscreen { background: #000; }
+  #lightbox.pseudo-fullscreen #lb-media-wrap {
+    position: fixed; inset: 0; z-index: 3;
+    width: 100vw; height: 100dvh;
+    max-width: none; max-height: none;
+    background: #000;
+  }
+  #lightbox.pseudo-fullscreen #lb-video {
+    width: 100%; height: 100%;
+    max-width: none; max-height: none;
+    object-fit: contain;
+    box-shadow: none;
+  }
+  #lightbox.pseudo-fullscreen .lb-label,
+  #lightbox.pseudo-fullscreen #lb-close,
+  #lightbox.pseudo-fullscreen #lb-prev,
+  #lightbox.pseudo-fullscreen #lb-next { display: none; }
+  .lb-label {
+    position: absolute; z-index: 2;
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 0.32em; text-transform: uppercase;
+    color: var(--ink-soft); white-space: nowrap;
+  }
+  /* The name keeps the wordmark's own face inside the lightbox too:
+     Libre Baskerville, same weight, size and casing as the top bar,
+     not the small sans label style the counter uses. */
+  #lb-brand {
+    top: calc(22px + env(safe-area-inset-top, 0px)); left: 26px;
+    font-family: var(--serif);
+    font-size: 17px; font-weight: 400; font-style: normal;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: var(--ink);
+  }
+  #lb-count {
+    right: 26px;
+    bottom: calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  #lb-close, #lb-prev, #lb-next {
+    position: absolute; z-index: 2;
+    background: none; border: none; cursor: none;
+    color: var(--ink); font-family: var(--serif); font-weight: 400;
+    text-shadow: 0 0 10px var(--paper), 0 0 10px var(--paper);
+    transition: opacity 0.18s ease;
+  }
+  #lb-close:hover, #lb-prev:hover, #lb-next:hover { opacity: 0.5; }
+  #lb-close {
+    top: calc(8px + env(safe-area-inset-top, 0px)); right: 14px;
+    width: 48px; height: 48px;
+    font-size: 32px; line-height: 1;
+  }
+  #lb-prev, #lb-next {
+    top: 50%; transform: translateY(-50%);
+    width: 52px; height: 72px;
+    font-size: 44px; line-height: 1;
+  }
+  #lb-prev { left: 6px; }
+  #lb-next { right: 6px; }
+  #lb-close:focus, #lb-prev:focus, #lb-next:focus { outline: none; }
+  #lb-close:focus-visible, #lb-prev:focus-visible, #lb-next:focus-visible {
+    outline: 1px solid var(--ink); outline-offset: 2px;
+  }
+  @media (max-width: 760px) {
+    #lb-media-wrap { max-width: 94vw; max-height: 76dvh; }
+    #lb-img, #lb-video { max-width: 94vw; max-height: 76dvh; }
+    #lb-fullscreen { top: 10px; right: 10px; width: 42px; height: 42px; }
+    #lb-brand { left: 18px; font-size: 16px; }
+    #lb-count { right: 18px; }
+    #lb-prev { left: 0; }
+    #lb-next { right: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stage" aria-label="Collage de fotografías y vídeo de Jordi Montejo"></div>
+<div id="grain" aria-hidden="true"></div>
+
+<header id="topbar">
+  <h1 id="wordmark">Jordi Montejo</h1>
+  <nav id="links">
+    <a href="https://www.instagram.com/jordimontejo" target="_blank" rel="noopener" aria-label="Instagram de Jordi Montejo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="0.7" fill="currentColor" stroke="none"/></svg>
+    </a>
+    <a href="https://www.youtube.com/@jordimontejo" target="_blank" rel="noopener" aria-label="YouTube de Jordi Montejo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10.2 9.3v5.4L15 12z" fill="currentColor" stroke="none"/></svg>
+    </a>
+  </nav>
+</header>
+
+<div id="disc" aria-hidden="true"></div>
+
+<div id="lightbox" role="dialog" aria-label="Obra a pantalla completa">
+  <div id="lb-media-wrap">
+    <img id="lb-img" alt="" />
+    <video id="lb-video" controls playsinline preload="none"
+           poster="assets/video-mar-poster.jpg" hidden
+           aria-label="Vídeo de Jordi Montejo"></video>
+    <button id="lb-fullscreen" type="button" hidden
+            aria-label="Pantalla completa" aria-pressed="false" title="Pantalla completa">
+      <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5"/><path d="M16 3h5v5"/><path d="M21 16v5h-5"/><path d="M3 16v5h5"/></svg>
+      <svg class="icon-compress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h5V3"/><path d="M21 8h-5V3"/><path d="M16 21v-5h5"/><path d="M8 21v-5H3"/></svg>
+    </button>
+  </div>
+  <p class="lb-label" id="lb-brand">Jordi Montejo</p>
+  <button id="lb-close" aria-label="Cerrar">&times;</button>
+  <button id="lb-prev" aria-label="Anterior">&#8249;</button>
+  <button id="lb-next" aria-label="Siguiente">&#8250;</button>
+  <p class="lb-label" id="lb-count"></p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* 33 works: 32 photos (file, aspect w/h) and one video, last. The
+     five night photos in black and white (noche-*.jpg) are mixed
+     through the set rather than grouped; the cathedral at night and
+     the rainy bus shelter carry big:true so they travel in the wide
+     protagonist columns. The video travels as a short silent loop
+     (preview + poster); the full film with sound (full) only loads
+     in the lightbox. Plus one presentation cell (portrait + name)
+     that travels with the collage like another work but is not part
+     of the 33: no lightbox, no counter. */
+  var PHOTOS = [
+    {f:'DSCF0968.jpg',a:1.5004},
+    {f:'DSCF0026_copia.jpg',a:1.5000},
+    {f:'noche-catedral.jpg',a:1.5006,big:true},
+    {f:'DSCF0028_copia.jpg',a:0.6667},
+    {f:'DSCF0038_copy.jpg',a:0.6667},
+    {f:'DSCF0044_copia.jpg',a:1.5005},
+    {f:'DSCF0058_copy.jpg',a:1.5000},
+    {f:'noche-escaleras.jpg',a:0.6664},
+    {f:'DSCF0106_copia.jpg',a:1.5000},
+    {f:'DSCF0213.jpg',a:1.5004},
+    {f:'DSCF0155_copia.jpg',a:1.4996},
+    {f:'DSCF0158_copia.jpg',a:1.5005},
+    {f:'noche-marquesina.jpg',a:1.5006,big:true},
+    {f:'DSCF0485.jpg',a:1.5004},
+    {f:'DSCF0161-5788d34c.jpg',a:1.7220},
+    {f:'DSCF0089.jpg',a:1.5004},
+    {f:'DSCF0211_copia.jpg',a:0.6663},
+    {f:'noche-arco.jpg',a:1.5006},
+    {f:'DSCF0217_copy.jpg',a:1.5002},
+    {f:'DSCF0307.jpg',a:0.6667},
+    {f:'DSCF0311.jpg',a:0.6667},
+    {f:'DSCF0324.jpg',a:1.4998},
+    {f:'sombra_ventana.jpg',a:0.6665},
+    {f:'noche-esquina.jpg',a:0.6664},
+    {f:'DSCF0405.jpg',a:1.5003},
+    {f:'DSCF0514_copy.jpg',a:0.6661},
+    {f:'DSCF0561_copia.jpg',a:1.5000},
+    {f:'DSCF0623_copy.jpg',a:1.5003},
+    {f:'DSCF0282.jpg',a:1.5004},
+    {f:'DSCF0786_copia.jpg',a:1.5000},
+    {f:'DSCF0988.jpg',a:1.4998},
+    {f:'DSCF1672_copia.jpg',a:1.4996},
+    {v:true,preview:'video-mar-preview.mp4',full:'video-mar.mp4',poster:'video-mar-poster.jpg',a:1.7778}
+  ];
+  var VIDEO = PHOTOS.length - 1; /* index of the video work */
+  var TEXT = PHOTOS.length; /* index of the presentation cell */
+  /* Cell aspect (w/h): near square, tall enough for the portrait on top
+     and the name block below to breathe. */
+  var ASPECTS = PHOTOS.map(function (p) { return p.a; }).concat([0.97]);
+  var N = ASPECTS.length;
+
+  var stage = document.getElementById('stage');
+  var topbar = document.getElementById('topbar');
+  var disc = document.getElementById('disc');
+  var lightbox = document.getElementById('lightbox');
+  var lbMediaWrap = document.getElementById('lb-media-wrap');
+  var lbImg = document.getElementById('lb-img');
+  var lbVideo = document.getElementById('lb-video');
+  var lbFs = document.getElementById('lb-fullscreen');
+  var lbCount = document.getElementById('lb-count');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* Build the 32 photo figures and the video figure once, plus the
+     title cell. Nothing is cloned. */
+  var previewVideo = null;
+  var els = PHOTOS.map(function (p, i) {
+    var fig = document.createElement('figure');
+    fig.className = 'photo';
+    if (p.v) {
+      /* Living photo: a short silent loop travels with the collage;
+         the full film with sound waits in the lightbox. Muted +
+         playsinline is what lets it autoplay everywhere, phones
+         included. With reduced motion the poster simply stands still. */
+      var vid = document.createElement('video');
+      vid.src = 'assets/' + p.preview;
+      vid.poster = 'assets/' + p.poster;
+      vid.muted = true;
+      vid.loop = true;
+      vid.playsInline = true;
+      vid.setAttribute('playsinline', '');
+      vid.preload = 'auto';
+      vid.setAttribute('aria-hidden', 'true');
+      vid.tabIndex = -1;
+      if (!reduced) vid.autoplay = true;
+      fig.appendChild(vid);
+      var badge = document.createElement('span');
+      badge.className = 'v-badge';
+      badge.setAttribute('aria-hidden', 'true');
+      badge.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.8 L8.2 5 L3 8.2 Z" fill="#141310"/></svg>';
+      fig.appendChild(badge);
+      previewVideo = vid;
+    } else {
+      var img = document.createElement('img');
+      img.src = 'assets/' + p.f;
+      img.alt = 'Fotografía de Jordi Montejo (' + (i + 1) + ' de ' + PHOTOS.length + ')';
+      img.draggable = false;
+      img.decoding = 'async';
+      fig.appendChild(img);
+    }
+    fig.setAttribute('role', 'button');
+    fig.setAttribute('tabindex', '0');
+    fig.setAttribute('aria-label',
+      'Ampliar ' + (p.v ? 'vídeo' : 'fotografía') + ' ' + (i + 1) + ' de ' + PHOTOS.length);
+    fig.setAttribute('data-index', i);
+    stage.appendChild(fig);
+    return fig;
+  });
+  var titleCell = document.createElement('div');
+  titleCell.id = 'title-cell';
+  titleCell.setAttribute('aria-hidden', 'true');
+  titleCell.innerHTML =
+    '<div class="t-photo"><img src="assets/jordi-montejo.jpg" alt="" draggable="false" decoding="async" /></div>' +
+    '<div class="t-text">' +
+      '<p class="t-name">Jordi Montejo</p>' +
+      '<div class="t-rule"></div>' +
+      '<p class="t-foot">fotografía</p>' +
+    '</div>';
+  stage.appendChild(titleCell);
+  els.push(titleCell);
+
+  /* ---------- Layout: columns of photos packed into a cell larger than
+     the viewport, tiled infinitely with a modulo wrap (one copy of each
+     photo). Every photo fills its column's width exactly and columns sit
+     GAP apart, so the paper separation between any two neighbouring
+     photos is the same GAP horizontally and vertically — including
+     across the wrap seams, because the cell width and height include the
+     trailing gap. Column widths vary with intent (wide protagonist
+     columns, narrower supporting ones); that never changes the gap. ---------- */
+  var GAP = 24;
+  var COL_FACTORS = [1.00, 0.74, 0.90, 0.80, 1.00, 0.84];
+  var W = 0, H = 0, padX = 0, padY = 0;
+  var baseX = new Array(N), baseY = new Array(N);
+  var itemW = new Array(N), itemH = new Array(N);
+  var curX = new Array(N), curY = new Array(N);
+  var inView = new Array(PHOTOS.length);
+
+  function mulberry32(seed) {
+    return function () {
+      seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* Assign items to columns balancing column heights. A photo's height
+     depends on its column's width factor. The title cell is pinned to a
+     wide protagonist column and the video to the widest remaining one,
+     so the film always travels big; the big:true night photos share
+     those two wide columns, so they always travel large too. None of
+     the pinned works is moved by the search. */
+  function isPinned(k) {
+    return k === TEXT || k === VIDEO || !!(PHOTOS[k] && PHOTOS[k].big);
+  }
+  function partition(ncols, cw, factors) {
+    function ph(k, c) { return cw * factors[c] / ASPECTS[k]; }
+    var cols = [], sums = [], c, i, j;
+    for (c = 0; c < ncols; c++) { cols.push([]); sums.push(0); }
+    function total(c) { return sums[c] + cols[c].length * GAP; }
+    var wide = 0;
+    for (c = 1; c < ncols; c++) if (factors[c] > factors[wide]) wide = c;
+    cols[wide].push(TEXT); sums[wide] += ph(TEXT, wide);
+    var vcol = -1;
+    for (c = 0; c < ncols; c++) {
+      if (c === wide) continue;
+      if (vcol === -1 || factors[c] > factors[vcol]) vcol = c;
+    }
+    if (vcol === -1) vcol = wide;
+    cols[vcol].push(VIDEO); sums[vcol] += ph(VIDEO, vcol);
+    /* Protagonist photos: first into the title's wide column, second
+       into the video's, so both stay large at any viewport width. */
+    var bigCols = [wide, vcol], bigSeen = 0;
+    PHOTOS.forEach(function (p, k) {
+      if (!p.big) return;
+      var bc = bigCols[Math.min(bigSeen++, bigCols.length - 1)];
+      cols[bc].push(k); sums[bc] += ph(k, bc);
+    });
+    var order = PHOTOS.map(function (_, k) { return k; })
+      .filter(function (k) { return !isPinned(k); })
+      .sort(function (x, y) { return ASPECTS[x] - ASPECTS[y]; }); /* tallest first */
+    order.forEach(function (k) {
+      var lo = 0;
+      for (c = 1; c < ncols; c++) {
+        if (total(c) + ph(k, c) < total(lo) + ph(k, lo)) lo = c;
+      }
+      cols[lo].push(k); sums[lo] += ph(k, lo);
+    });
+    /* Local search: moves/swaps between tallest and shortest column. */
+    for (var iter = 0; iter < 400; iter++) {
+      var hi = 0, lo = 0;
+      for (c = 1; c < ncols; c++) {
+        if (total(c) > total(hi)) hi = c;
+        if (total(c) < total(lo)) lo = c;
+      }
+      if (total(hi) - total(lo) < 2) break;
+      var improved = false;
+      for (i = 0; i < cols[hi].length && !improved; i++) {
+        var k = cols[hi][i];
+        if (isPinned(k)) continue;
+        if (Math.max(total(hi) - ph(k, hi) - GAP,
+                     total(lo) + ph(k, lo) + GAP) < total(hi) - 0.5) {
+          cols[hi].splice(i, 1); cols[lo].push(k);
+          sums[hi] -= ph(k, hi); sums[lo] += ph(k, lo);
+          improved = true;
+        }
+      }
+      for (i = 0; i < cols[hi].length && !improved; i++) {
+        for (j = 0; j < cols[lo].length && !improved; j++) {
+          var a = cols[hi][i], b = cols[lo][j];
+          if (isPinned(a) || isPinned(b)) continue;
+          if (Math.max(total(hi) - ph(a, hi) + ph(b, hi),
+                       total(lo) - ph(b, lo) + ph(a, lo)) < total(hi) - 0.5) {
+            cols[hi][i] = b; cols[lo][j] = a;
+            sums[hi] += ph(b, hi) - ph(a, hi);
+            sums[lo] += ph(a, lo) - ph(b, lo);
+            improved = true;
+          }
+        }
+      }
+      if (!improved) break;
+    }
+    return { cols: cols, sums: sums };
+  }
+
+  function layout() {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    GAP = vw < 640 ? 20 : 24;
+    /* Larger photos, fewer columns: ~3 across on desktop, ~2 on mobile. */
+    var cw = vw < 640 ? vw * 0.60 : Math.max(300, Math.min(600, vw * 0.36));
+    var part, ncols, colW, maxW, maxH, i, c;
+    for (i = 0; i < 40; i++) {
+      ncols = Math.floor((vw + cw) / (cw + GAP)) + 1;
+      var factors = [];
+      for (c = 0; c < ncols; c++) factors.push(COL_FACTORS[c % COL_FACTORS.length]);
+      part = partition(ncols, cw, factors);
+      /* Cell height: mean column total. Each column is then scaled by a
+         factor very close to 1 so it fills H exactly (heights + gaps),
+         which makes the vertical wrap seam gap exactly GAP too. */
+      H = 0;
+      for (c = 0; c < ncols; c++) H += part.sums[c] + part.cols[c].length * GAP;
+      H /= ncols;
+      colW = []; W = 0; maxW = 0; maxH = 0;
+      for (c = 0; c < ncols; c++) {
+        var s = (H - part.cols[c].length * GAP) / part.sums[c];
+        colW[c] = cw * factors[c] * s;
+        W += colW[c] + GAP; /* trailing GAP: horizontal seam gap = GAP */
+        if (colW[c] > maxW) maxW = colW[c];
+        part.cols[c].forEach(function (k) {
+          var h = colW[c] / ASPECTS[k];
+          if (h > maxH) maxH = h;
+        });
+      }
+      /* Cell must exceed the viewport by at least one item on each axis,
+         so a wrapping item never leaves a visible hole. */
+      if (W >= vw + maxW + 4 && H >= vh + maxH + 4) break;
+      cw *= 1.07;
+    }
+    padX = maxW; padY = maxH;
+    var rng = mulberry32(1234);
+    var x0 = 0;
+    for (c = 0; c < ncols; c++) {
+      var col = part.cols[c].slice();
+      /* Shuffle order inside the column and give each column its own phase.
+         The title cell and the video lead their columns near the top so
+         both greet on load. */
+      for (i = col.length - 1; i > 0; i--) {
+        var j = Math.floor(rng() * (i + 1));
+        var tmp = col[i]; col[i] = col[j]; col[j] = tmp;
+      }
+      var hasTitle = col.indexOf(TEXT) !== -1;
+      var hasVideo = col.indexOf(VIDEO) !== -1;
+      if (hasTitle) {
+        col.splice(col.indexOf(TEXT), 1);
+        col.unshift(TEXT);
+      }
+      if (hasVideo) {
+        col.splice(col.indexOf(VIDEO), 1);
+        col.unshift(VIDEO);
+      }
+      var y = (hasTitle || hasVideo) ? topbar.offsetHeight + GAP : rng() * H;
+      col.forEach(function (k) {
+        var w = colW[c], h = w / ASPECTS[k];
+        baseX[k] = x0;
+        baseY[k] = y;
+        itemW[k] = w; itemH[k] = h;
+        els[k].style.width = w + 'px';
+        els[k].style.height = h + 'px';
+        if (k === TEXT) els[k].style.fontSize = (w * 0.148) + 'px';
+        y += h + GAP;
+      });
+      x0 += colW[c] + GAP;
+    }
+  }
+
+  /* ---------- Motion: free 2D drift steered by the mouse ----------
+     The collage has a saved heading. It starts as the slow diagonal
+     drift up and to the right, as always. With a mouse away from the
+     centre, the collage travels towards where the mouse points —
+     left, right, up, down or any diagonal — a little faster the
+     farther from the centre it sits, and that direction becomes the
+     new saved heading. When the mouse returns to the centre, leaves
+     the window or a drag is released, the extra speed eases off but
+     the heading stays: the drift continues in the last direction
+     marked, at the elegant base speed, until another is marked.
+     Heading and velocity both turn with inertia, never jumping. */
+  var DIR_X = 0.5, DIR_Y = -0.866; /* initial heading: 30 degrees from vertical, towards the right */
+  var heading = Math.atan2(DIR_Y, DIR_X); /* saved drift direction, radians */
+  var offX = 0, offY = 0;
+  var velX = 0, velY = 0; /* px/s, free direction */
+  var holding = false;    /* pointer down: freeze so the tap target stays put */
+  var dragging = false;
+  var lbOpen = false;
+
+  /* Mouse position, shared by the steering and the cursor disc.
+     mouseSeen is mouse/pen only, so touch never steers. */
+  var mouseX = -100, mouseY = -100, discX = -100, discY = -100;
+  var mouseSeen = false, hoverCheck = 0;
+
+  function baseSpeed() { return reduced ? 0 : window.innerHeight * 0.022; } /* ~2.2 vh/s */
+  function clampSpeed() {
+    var m = Math.max(1200, window.innerHeight * 3);
+    var s = Math.hypot(velX, velY);
+    if (s > m) { velX *= m / s; velY *= m / s; }
+  }
+  function mod(n, m) { return ((n % m) + m) % m; }
+
+  /* Target velocity for this frame, written into targetX/targetY.
+     The mouse outside the dead zone turns the saved heading towards
+     itself (by angle, so even a full reversal turns smoothly) and
+     adds speed; everywhere else the target is simply the saved
+     heading at base speed, so the chosen direction persists. */
+  var targetX = 0, targetY = 0;
+  function computeTarget(dt) {
+    var base = baseSpeed();
+    var speed = base;
+    if (!reduced && mouseSeen) {
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var dx = mouseX - vw / 2, dy = mouseY - vh / 2;
+      /* Distance from the centre, 0 at the centre and 1 at any edge
+         midpoint (the dead zone is an ellipse matching the screen). */
+      var d = Math.hypot(dx / (vw / 2), dy / (vh / 2));
+      var DEAD = 0.12;
+      if (d > DEAD && (dx || dy)) {
+        /* Mouse control fades in just outside the dead zone, so
+           crossing it never flips the heading abruptly. */
+        var t = Math.min(1, (d - DEAD) / 0.18);
+        t = t * t * (3 - 2 * t); /* smoothstep */
+        var diff = Math.atan2(dy, dx) - heading;
+        diff = Math.atan2(Math.sin(diff), Math.cos(diff)); /* wrap to [-pi, pi] */
+        heading += diff * (1 - Math.exp(-dt / 0.75)) * t;
+        /* Speed grows with distance: ~base speed near the dead zone,
+           up to ~2.6x base at the edges. Only the extra speed is
+           lost when the mouse comes back; the heading is kept. */
+        var reach = Math.min(1, (d - DEAD) / (1 - DEAD));
+        speed = base * (1 + (0.9 + 1.7 * reach - 1) * t);
+      }
+    }
+    targetX = Math.cos(heading) * speed;
+    targetY = Math.sin(heading) * speed;
+  }
+
+  /* The silent loop only plays while it is on screen and the lightbox
+     is closed, so it never spends battery or data off-stage. */
+  function syncPreview() {
+    if (!previewVideo) return;
+    var onScreen = curX[VIDEO] < window.innerWidth &&
+                   curX[VIDEO] + itemW[VIDEO] > 0 &&
+                   curY[VIDEO] < window.innerHeight &&
+                   curY[VIDEO] + itemH[VIDEO] > 0;
+    if (!lbOpen && !reduced && onScreen) {
+      if (previewVideo.paused) {
+        var pr = previewVideo.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+    } else if (!previewVideo.paused) {
+      previewVideo.pause();
+    }
+  }
+
+  /* ---------- Main loop ---------- */
+  var lastT = performance.now();
+  var visTimer = 1;
+  function frame(now) {
+    var dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+
+    if (!lbOpen) {
+      /* Steer the velocity vector towards its target with inertia.
+         While the pointer is held the offsets stay frozen (so a tap
+         target doesn't slide away) but the velocity still settles,
+         so releasing never lurches. Wheel and drag-release impulses
+         decay through this same blend into the saved heading. */
+      computeTarget(dt);
+      var steer = 1 - Math.exp(-dt / 0.75);
+      velX += (targetX - velX) * steer;
+      velY += (targetY - velY) * steer;
+      if (!holding) {
+        offX += velX * dt;
+        offY += velY * dt;
+      }
+    }
+    for (var i = 0; i < N; i++) {
+      var x = mod(baseX[i] + offX + padX, W) - padX;
+      var y = mod(baseY[i] + offY + padY, H) - padY;
+      curX[i] = x; curY[i] = y;
+      els[i].style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+    }
+
+    /* Only photos fully on screen are keyboard/screen-reader controls;
+       the rest are drifting in from outside the viewport. */
+    visTimer += dt;
+    if (visTimer > 0.4) {
+      visTimer = 0;
+      var vw = window.innerWidth, vh = window.innerHeight;
+      for (var j = 0; j < PHOTOS.length; j++) {
+        var full = curX[j] >= 0 && curY[j] >= 0 &&
+                   curX[j] + itemW[j] <= vw && curY[j] + itemH[j] <= vh;
+        if (full !== inView[j]) {
+          inView[j] = full;
+          els[j].tabIndex = full ? 0 : -1;
+          if (full) els[j].removeAttribute('aria-hidden');
+          else {
+            if (document.activeElement === els[j]) els[j].blur();
+            els[j].setAttribute('aria-hidden', 'true');
+          }
+        }
+      }
+      syncPreview();
+    }
+
+    /* Cursor follows with elastic lag: the same small black circle
+       everywhere (collage, title card, top bar, lightbox), growing
+       very slightly over anything clickable. Mouse/pen only, so it
+       never appears on touch screens. */
+    if (mouseSeen) {
+      var k = 1 - Math.exp(-dt * 9);
+      discX += (mouseX - discX) * k;
+      discY += (mouseY - discY) * k;
+      disc.style.transform = 'translate(' + discX + 'px,' + discY + 'px) translate(-50%,-50%)';
+      hoverCheck += dt;
+      if (hoverCheck > 0.1) {
+        hoverCheck = 0;
+        var el = document.elementFromPoint(mouseX, mouseY);
+        var clickable = el && el.closest
+          ? el.closest('#links a, #lb-close, #lb-prev, #lb-next, #lb-fullscreen, #lb-video') : null;
+        /* Photos drifting behind the top bar don't count as hovered. */
+        if (!clickable && mouseY > topbar.offsetHeight && el && el.closest) {
+          clickable = el.closest('figure.photo');
+        }
+        disc.className = clickable ? 'on grow' : 'on';
+      }
+    } else {
+      disc.className = '';
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- Wheel: impulse along the saved heading, which then
+     melts back into that same heading at base speed ---------- */
+  window.addEventListener('wheel', function (e) {
+    if (lbOpen || e.ctrlKey) return;
+    e.preventDefault();
+    var scale = e.deltaMode === 1 ? 16 : 1;
+    var impulse = (e.deltaY - e.deltaX) * scale * 1.8;
+    velX += Math.cos(heading) * impulse;
+    velY += Math.sin(heading) * impulse;
+    clampSpeed();
+  }, { passive: false });
+
+  /* ---------- Drag / tap: the collage follows the pointer exactly,
+     in any direction, and keeps that velocity on release ---------- */
+  var activePointer = null, lastPX = 0, lastPY = 0, lastPT = 0;
+  var downX = 0, downY = 0, dragVelX = 0, dragVelY = 0, suppressClick = false;
+
+  stage.addEventListener('pointerdown', function (e) {
+    if (activePointer !== null || lbOpen) return;
+    activePointer = e.pointerId;
+    holding = true; dragging = false;
+    downX = lastPX = e.clientX; downY = lastPY = e.clientY;
+    lastPT = performance.now();
+    dragVelX = 0; dragVelY = 0;
+  });
+
+  window.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+      mouseX = e.clientX; mouseY = e.clientY; mouseSeen = true;
+    }
+    if (e.pointerId !== activePointer) return;
+    var dx = e.clientX - lastPX, dy = e.clientY - lastPY;
+    lastPX = e.clientX; lastPY = e.clientY;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 7) dragging = true;
+    if (dragging) {
+      offX += dx;
+      offY += dy;
+      var now = performance.now();
+      var dt = Math.max(1, now - lastPT) / 1000;
+      lastPT = now;
+      dragVelX = dragVelX * 0.7 + (dx / dt) * 0.3;
+      dragVelY = dragVelY * 0.7 + (dy / dt) * 0.3;
+    }
+  });
+
+  function endPointer(e) {
+    if (e.pointerId !== activePointer) return;
+    activePointer = null;
+    holding = false;
+    if (dragging) {
+      velX = dragVelX;
+      velY = dragVelY;
+      clampSpeed();
+      /* A clear flick also saves its direction as the new heading, so
+         on touch the collage keeps travelling the way it was thrown
+         instead of returning to the original diagonal. A slow,
+         deliberate drag leaves the heading as it was. */
+      if (Math.hypot(dragVelX, dragVelY) > 60) {
+        heading = Math.atan2(dragVelY, dragVelX);
+      }
+      suppressClick = true;
+      setTimeout(function () { suppressClick = false; }, 350);
+    }
+    dragging = false;
+  }
+  window.addEventListener('pointerup', endPointer);
+  window.addEventListener('pointercancel', endPointer);
+  /* Mouse out of the window (or window unfocused): the saved heading
+     simply carries on at base speed; nothing resets it. */
+  document.addEventListener('mouseleave', function () { mouseSeen = false; });
+  document.addEventListener('mouseout', function (e) {
+    if (!e.relatedTarget) mouseSeen = false;
+  });
+  window.addEventListener('blur', function () { mouseSeen = false; });
+
+  /* ---------- Lightbox: the simplest possible overlay ---------- */
+  var current = 0;
+  function stopLbVideo() {
+    if (!lbVideo.paused) lbVideo.pause();
+    if (lbVideo.getAttribute('src')) {
+      lbVideo.removeAttribute('src');
+      lbVideo.load(); /* silence it and stop buffering at once */
+    }
+  }
+
+  /* ---------- Video fullscreen ----------
+     The native control's fullscreen button can be silently refused
+     when the page sits inside a frame that does not grant the
+     Fullscreen API, so the film carries its own button. It asks for
+     real fullscreen on the wrapper first (keeping the button itself
+     visible as the way out), then the iOS video player's own
+     fullscreen, and if neither takes, falls back to pseudo
+     fullscreen: the film filling the viewport on black. One of the
+     three always works. */
+  var pseudoFullscreen = false;
+  var fsAttempt = 0;      /* token invalidating stale fallback timers */
+  var fsFallbackTimer = null;
+
+  function nativeFullscreenActive() {
+    return !!(document.fullscreenElement ||
+              document.webkitFullscreenElement ||
+              lbVideo.webkitDisplayingFullscreen);
+  }
+  function syncFullscreenButton() {
+    var active = pseudoFullscreen || nativeFullscreenActive();
+    lbFs.classList.toggle('is-active', active);
+    lbFs.setAttribute('aria-pressed', active ? 'true' : 'false');
+    lbFs.setAttribute('aria-label',
+      active ? 'Salir de pantalla completa' : 'Pantalla completa');
+    lbFs.title = active ? 'Salir de pantalla completa' : 'Pantalla completa';
+  }
+  function cancelFsAttempt() {
+    fsAttempt++;
+    if (fsFallbackTimer) { clearTimeout(fsFallbackTimer); fsFallbackTimer = null; }
+  }
+  function enterPseudoFullscreen() {
+    if (!lbOpen || !PHOTOS[current].v || nativeFullscreenActive()) return;
+    pseudoFullscreen = true;
+    lightbox.classList.add('pseudo-fullscreen');
+    syncFullscreenButton();
+  }
+  /* Some fullscreen requests fail silently (prefixed APIs, frames
+     without permission): if nothing has taken after a beat, go
+     pseudo instead of leaving the button apparently dead. */
+  function schedulePseudoFallback(token) {
+    if (fsFallbackTimer) clearTimeout(fsFallbackTimer);
+    fsFallbackTimer = setTimeout(function () {
+      fsFallbackTimer = null;
+      if (token === fsAttempt) enterPseudoFullscreen();
+    }, 450);
+  }
+  function tryVideoPlayerFullscreen(token) {
+    if (typeof lbVideo.webkitEnterFullscreen === 'function') {
+      try {
+        lbVideo.webkitEnterFullscreen(); /* iOS Safari's own player */
+        schedulePseudoFallback(token);
+        return;
+      } catch (e) { /* fall through to pseudo */ }
+    }
+    if (token === fsAttempt) enterPseudoFullscreen();
+  }
+  function requestVideoFullscreen() {
+    var token = ++fsAttempt;
+    var req = lbMediaWrap.requestFullscreen ||
+              lbMediaWrap.webkitRequestFullscreen;
+    if (req && document.fullscreenEnabled !== false) {
+      try {
+        var result = req.call(lbMediaWrap);
+        if (result && result.catch) {
+          result.catch(function () {
+            if (token === fsAttempt && !pseudoFullscreen) {
+              tryVideoPlayerFullscreen(token);
+            }
+          });
+        }
+        schedulePseudoFallback(token);
+        return;
+      } catch (e) { /* fall through */ }
+    }
+    tryVideoPlayerFullscreen(token);
+  }
+  function exitVideoFullscreen() {
+    cancelFsAttempt();
+    if (pseudoFullscreen) {
+      pseudoFullscreen = false;
+      lightbox.classList.remove('pseudo-fullscreen');
+    }
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        var result = document.exitFullscreen();
+        if (result && result.catch) result.catch(function () {});
+      } else if (document.webkitFullscreenElement &&
+                 document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      } else if (lbVideo.webkitDisplayingFullscreen &&
+                 lbVideo.webkitExitFullscreen) {
+        lbVideo.webkitExitFullscreen();
+      }
+    } catch (e) { /* already out */ }
+    syncFullscreenButton();
+  }
+  function toggleVideoFullscreen() {
+    if (pseudoFullscreen || nativeFullscreenActive()) exitVideoFullscreen();
+    else requestVideoFullscreen();
+  }
+  /* Real fullscreen arriving (by our button or the native control's)
+     cancels any pending pseudo fallback; leaving it just re-syncs
+     the button, the lightbox underneath is untouched. */
+  function onNativeFullscreenChange() {
+    if (nativeFullscreenActive()) {
+      cancelFsAttempt();
+      if (pseudoFullscreen) {
+        pseudoFullscreen = false;
+        lightbox.classList.remove('pseudo-fullscreen');
+      }
+    }
+    syncFullscreenButton();
+  }
+  document.addEventListener('fullscreenchange', onNativeFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', onNativeFullscreenChange);
+  lbVideo.addEventListener('webkitbeginfullscreen', onNativeFullscreenChange);
+  lbVideo.addEventListener('webkitendfullscreen', onNativeFullscreenChange);
+  lbFs.addEventListener('click', function (e) {
+    e.stopPropagation();
+    toggleVideoFullscreen();
+  });
+  function show(i) {
+    current = mod(i, PHOTOS.length);
+    var p = PHOTOS[current];
+    lbCount.textContent = pad(current + 1) + ' / ' + PHOTOS.length;
+    if (p.v) {
+      /* The full film, with sound, from the beginning. The tap that
+         opened it is the gesture browsers require for sound; if one
+         still refuses, the native controls are there to press play. */
+      lbImg.hidden = true;
+      lbVideo.hidden = false;
+      lbFs.hidden = false;
+      syncFullscreenButton();
+      lbVideo.src = 'assets/' + p.full;
+      lbVideo.muted = false;
+      var pr = lbVideo.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    } else {
+      exitVideoFullscreen(); /* a photo never inherits the film's screen */
+      stopLbVideo();
+      lbVideo.hidden = true;
+      lbFs.hidden = true;
+      lbImg.hidden = false;
+      lbImg.src = 'assets/' + p.f; /* same file already in the collage */
+      lbImg.alt = 'Fotografía de Jordi Montejo (' + (current + 1) + ' de ' + PHOTOS.length + ')';
+      if (document.activeElement === lbVideo) {
+        document.getElementById('lb-close').focus();
+      }
+    }
+  }
+  function openLightbox(i) {
+    show(i);
+    lightbox.classList.add('open');
+    lbOpen = true;
+    stage.inert = true;
+    syncPreview(); /* pause the silent loop behind the overlay */
+    if (PHOTOS[current].v) lbVideo.focus();
+    else document.getElementById('lb-close').focus();
+  }
+  function closeLightbox() {
+    exitVideoFullscreen();
+    stopLbVideo();
+    lbFs.hidden = true;
+    lightbox.classList.remove('open');
+    lbOpen = false;
+    stage.inert = false;
+    syncPreview(); /* the silent loop resumes where it left off */
+    /* Resume gently along the saved heading; the mouse steers from there. */
+    velX = Math.cos(heading) * baseSpeed();
+    velY = Math.sin(heading) * baseSpeed();
+    if (inView[current]) els[current].focus();
+  }
+
+  stage.addEventListener('click', function (e) {
+    if (suppressClick || lbOpen) return;
+    var fig = e.target.closest ? e.target.closest('figure.photo') : null;
+    if (fig) openLightbox(+fig.getAttribute('data-index'));
+  });
+
+  stage.addEventListener('keydown', function (e) {
+    if (lbOpen || (e.key !== 'Enter' && e.key !== ' ')) return;
+    var fig = e.target.closest ? e.target.closest('figure.photo') : null;
+    if (fig) {
+      e.preventDefault();
+      openLightbox(+fig.getAttribute('data-index'));
+    }
+  });
+
+  /* Clicks on the film and its native controls (play, seek bar,
+     volume, their fullscreen button) are the player's alone: they
+     never bubble into closing the lightbox. */
+  lbVideo.addEventListener('click', function (e) { e.stopPropagation(); });
+  lightbox.addEventListener('click', function (e) {
+    if (e.target === lbVideo) return;
+    /* In pseudo fullscreen the black surround is part of the film's
+       screen, not a way out: the button and Escape leave it. */
+    if (pseudoFullscreen) return;
+    closeLightbox();
+  });
+  document.getElementById('lb-close').addEventListener('click', function (e) {
+    e.stopPropagation(); closeLightbox();
+  });
+  document.getElementById('lb-prev').addEventListener('click', function (e) {
+    e.stopPropagation(); show(current - 1);
+  });
+  document.getElementById('lb-next').addEventListener('click', function (e) {
+    e.stopPropagation(); show(current + 1);
+  });
+  window.addEventListener('keydown', function (e) {
+    if (!lbOpen) return;
+    if (e.key === 'Escape') {
+      /* Escape first leaves fullscreen, only then the lightbox. In
+         real fullscreen the browser usually handles it before this
+         ever fires; pseudo fullscreen relies on it. */
+      if (pseudoFullscreen || nativeFullscreenActive()) exitVideoFullscreen();
+      else closeLightbox();
+    }
+    else if (e.key === 'ArrowRight') show(current + 1);
+    else if (e.key === 'ArrowLeft') show(current - 1);
+    else if (e.key === ' ' && PHOTOS[current].v &&
+             document.activeElement !== lbFs) {
+      e.preventDefault(); /* space pauses the film, never presses a button */
+      if (lbVideo.paused) lbVideo.play(); else lbVideo.pause();
+    }
+  });
+
+  /* ---------- Go ---------- */
+  layout();
+  syncPreview();
+  velX = DIR_X * baseSpeed();
+  velY = DIR_Y * baseSpeed();
+  requestAnimationFrame(frame);
+
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(layout, 120);
+  });
+})();
+</script>
+</body>
+</html>
