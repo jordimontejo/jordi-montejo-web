@@ -346,7 +346,7 @@
 (function () {
   'use strict';
 
-  /* 33 works: 32 photos (file, aspect w/h) and one video, last. The
+  /* 37 works: 36 photos (file, aspect w/h) and one video, last. The
      five night photos in black and white (noche-*.jpg) are mixed
      through the set rather than grouped; the cathedral at night and
      the rainy bus shelter carry big:true so they travel in the wide
@@ -358,6 +358,7 @@
   var PHOTOS = [
     {f:'DSCF0968.jpg',a:1.5004},
     {f:'DSCF0026_copia.jpg',a:1.5000},
+    {f:'atardecer-siluetas.jpg',a:1.5004,big:true},
     {f:'noche-catedral.jpg',a:1.5006,big:true},
     {f:'DSCF0028_copia.jpg',a:0.6667},
     {f:'DSCF0038_copy.jpg',a:0.6667},
@@ -369,6 +370,7 @@
     {f:'DSCF0155_copia.jpg',a:1.4996},
     {f:'DSCF0158_copia.jpg',a:1.5005},
     {f:'noche-marquesina.jpg',a:1.5006,big:true},
+    {f:'torre-noche.jpg',a:1.5004},
     {f:'DSCF0485.jpg',a:1.5004},
     {f:'DSCF0161-5788d34c.jpg',a:1.7220},
     {f:'DSCF0089.jpg',a:1.5004},
@@ -381,12 +383,14 @@
     {f:'sombra_ventana.jpg',a:0.6665},
     {f:'noche-esquina.jpg',a:0.6664},
     {f:'DSCF0405.jpg',a:1.5003},
+    {f:'estrella-navidad.jpg',a:0.8000},
     {f:'DSCF0514_copy.jpg',a:0.6661},
     {f:'DSCF0561_copia.jpg',a:1.5000},
     {f:'DSCF0623_copy.jpg',a:1.5003},
     {f:'DSCF0282.jpg',a:1.5004},
     {f:'DSCF0786_copia.jpg',a:1.5000},
     {f:'DSCF0988.jpg',a:1.4998},
+    {f:'galeria-siluetas.jpg',a:1.4988},
     {f:'DSCF1672_copia.jpg',a:1.4996},
     {v:true,preview:'video-mar-preview.mp4',full:'video-mar.mp4',poster:'video-mar-poster.jpg',a:1.7778}
   ];
@@ -408,7 +412,7 @@
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
-  /* Build the 32 photo figures and the video figure once, plus the
+  /* Build the 36 photo figures and the video figure once, plus the
      title cell. Nothing is cloned. */
   var previewVideo = null;
   var els = PHOTOS.map(function (p, i) {
