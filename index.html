@@ -475,7 +475,7 @@
 (function () {
   'use strict';
 
-  /* 36 works: 34 photos (file, aspect w/h) and two videos. The
+  /* 38 works: 36 photos (file, aspect w/h) and two videos. The
      five night photos in black and white (noche-*.jpg) are mixed
      through the set rather than grouped; the cathedral at night and
      the rainy bus shelter carry big:true so they travel in the wide
@@ -496,6 +496,7 @@
     {f:'noche-escaleras.jpg',a:0.6664},
     {f:'DSCF0106_copia.jpg',a:1.5000},
     {f:'DSCF0213.jpg',a:1.5004},
+    {f:'castells-tarragona.jpg',a:0.6667},
     {f:'DSCF0155_copia.jpg',a:1.4996},
     {f:'DSCF0158_copia.jpg',a:1.5005},
     {f:'noche-marquesina.jpg',a:1.5006,big:true},
@@ -510,6 +511,7 @@
     {f:'DSCF0324.jpg',a:1.4998},
     {f:'sombra_ventana.jpg',a:0.6665},
     {f:'noche-esquina.jpg',a:0.6664},
+    {f:'siluetas-niebla.jpg',a:0.6664},
     {f:'DSCF0405.jpg',a:1.5003},
     {f:'estrella-navidad.jpg',a:0.8000},
     {f:'DSCF0514_copy.jpg',a:0.6661},
@@ -542,7 +544,7 @@
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
-  /* Build the 34 photo figures and the two video figures once, plus the
+  /* Build the 36 photo figures and the two video figures once, plus the
      title cell. Nothing is cloned. */
   var previewVideos = [];
   var els = PHOTOS.map(function (p, i) {
