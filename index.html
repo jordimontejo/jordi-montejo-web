@@ -467,7 +467,6 @@
       o por correo en <a id="contact-email" href="#"></a>.</p>
     <div class="c-actions">
       <button id="contact-copy" type="button">Copiar correo</button>
-      <a id="contact-write" href="#">Escribir</a>
     </div>
   </div>
 </div>
@@ -1106,7 +1105,6 @@
   /* ---------- Contact: reveal the address only on demand ---------- */
   var contactBtn = titleCell.querySelector('.t-contact');
   var contactEmail = document.getElementById('contact-email');
-  var contactWrite = document.getElementById('contact-write');
   var contactCopy = document.getElementById('contact-copy');
   var contactClose = document.getElementById('contact-close');
   function assembledEmail() {
@@ -1116,7 +1114,6 @@
     var email = assembledEmail();
     contactEmail.textContent = email;
     contactEmail.href = 'mailto:' + email;
-    contactWrite.href = 'mailto:' + email;
     contactCopy.textContent = 'Copiar correo';
     contact.classList.add('open');
     contactOpen = true;
