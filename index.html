@@ -799,7 +799,7 @@
   var mouseX = -100, mouseY = -100, discX = -100, discY = -100;
   var mouseSeen = false, hoverCheck = 0;
 
-  function baseSpeed() { return reduced ? 0 : window.innerHeight * 0.022; } /* ~2.2 vh/s */
+  function baseSpeed() { return reduced ? 0 : window.innerHeight * 0.036; } /* ~3.6 vh/s */
   function clampSpeed() {
     var m = Math.max(1200, window.innerHeight * 3);
     var s = Math.hypot(velX, velY);
