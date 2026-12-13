@@ -198,13 +198,17 @@
     width: 72px; height: 1px; margin: 0 auto 24px;
     background: var(--ink); opacity: 0.75;
   }
-  #contact-email {
-    display: block; margin: 0 0 26px;
-    color: var(--ink); text-decoration: none;
-    font-size: clamp(16px, 4.6vw, 20px); letter-spacing: 0.01em;
+  #contact-panel .c-intro {
+    margin: 0 auto 26px; max-width: 430px;
+    color: var(--ink-soft);
+    font-size: clamp(16px, 4.4vw, 19px); line-height: 1.65;
+  }
+  #contact-panel .c-intro a {
+    color: var(--ink); text-decoration: underline;
+    text-decoration-thickness: 1px; text-underline-offset: 4px;
     overflow-wrap: anywhere; cursor: none;
   }
-  #contact-email:hover { text-decoration: underline; text-underline-offset: 4px; }
+  #contact-panel .c-intro a:hover { opacity: 0.62; }
   #contact-panel .c-actions {
     display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
   }
@@ -458,7 +462,9 @@
     <p class="c-label">Contacto</p>
     <p class="c-name">Jordi Montejo</p>
     <div class="c-rule"></div>
-    <a id="contact-email" href="#"></a>
+    <p class="c-intro">Puedes contactarme por Instagram en
+      <a href="https://www.instagram.com/jordimontejo" target="_blank" rel="noopener">@jordimontejo</a>
+      o por correo en <a id="contact-email" href="#"></a>.</p>
     <div class="c-actions">
       <button id="contact-copy" type="button">Copiar correo</button>
       <a id="contact-write" href="#">Escribir</a>
