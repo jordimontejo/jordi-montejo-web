@@ -143,6 +143,97 @@
     color: var(--ink-soft);
     white-space: nowrap;
   }
+  #title-cell .t-contact {
+    margin-top: 0.9em;
+    padding: 0.72em 1.5em 0.72em 1.78em;
+    background: transparent;
+    border: 1px solid rgba(20, 19, 16, 0.42);
+    border-radius: 999px;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 0.155em; font-weight: 500;
+    letter-spacing: 0.28em; text-transform: uppercase;
+    cursor: none;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+  #title-cell .t-contact:hover,
+  #title-cell .t-contact:focus-visible {
+    background: var(--ink); color: var(--paper); outline: none;
+  }
+
+  /* Contact panel: the address is assembled only after the click,
+     so it never sits in the page as plain text for scrapers. */
+  #contact {
+    position: fixed; inset: 0; z-index: 110;
+    display: none; align-items: center; justify-content: center;
+    padding: 22px;
+    background: rgba(246, 244, 239, 0.94);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    backdrop-filter: blur(10px) saturate(1.2);
+    cursor: none;
+  }
+  #contact.open { display: flex; }
+  #contact-panel {
+    position: relative;
+    width: min(92vw, 520px);
+    padding: 42px 34px 36px;
+    text-align: center;
+    background: var(--paper-deep);
+    border: 1px solid var(--hairline);
+    box-shadow: 0 2px 6px rgba(20, 19, 16, 0.06),
+                0 30px 80px rgba(20, 19, 16, 0.14);
+  }
+  #contact-panel .c-label {
+    margin: 0 0 14px;
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 0.34em; text-indent: 0.34em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+  #contact-panel .c-name {
+    margin: 0 0 18px;
+    font-family: var(--serif); font-size: 30px; font-weight: 400;
+    line-height: 1.15; color: var(--ink);
+  }
+  #contact-panel .c-rule {
+    width: 72px; height: 1px; margin: 0 auto 24px;
+    background: var(--ink); opacity: 0.75;
+  }
+  #contact-email {
+    display: block; margin: 0 0 26px;
+    color: var(--ink); text-decoration: none;
+    font-size: clamp(16px, 4.6vw, 20px); letter-spacing: 0.01em;
+    overflow-wrap: anywhere; cursor: none;
+  }
+  #contact-email:hover { text-decoration: underline; text-underline-offset: 4px; }
+  #contact-panel .c-actions {
+    display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
+  }
+  #contact-panel .c-actions button,
+  #contact-panel .c-actions a {
+    padding: 11px 20px 11px 23px;
+    border: 1px solid rgba(20, 19, 16, 0.42); border-radius: 999px;
+    background: transparent; color: var(--ink);
+    font-family: var(--sans); font-size: 10px; font-weight: 500;
+    letter-spacing: 0.26em; text-transform: uppercase;
+    text-decoration: none; cursor: none;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+  #contact-panel .c-actions button:hover,
+  #contact-panel .c-actions a:hover,
+  #contact-panel .c-actions button:focus-visible,
+  #contact-panel .c-actions a:focus-visible,
+  #contact-email:focus-visible {
+    background: var(--ink); color: var(--paper); outline: none;
+  }
+  #contact-close {
+    position: absolute; top: 8px; right: 12px;
+    width: 44px; height: 44px;
+    background: none; border: none; cursor: none;
+    color: var(--ink); font-family: var(--serif);
+    font-size: 30px; line-height: 1;
+  }
+  #contact-close:hover { opacity: 0.5; }
+  #contact-close:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
 
   /* Paper grain over everything photographic, under the chrome */
   #grain {
@@ -361,6 +452,20 @@
   <p class="lb-label" id="lb-count"></p>
 </div>
 
+<div id="contact" role="dialog" aria-modal="true" aria-label="Contacto">
+  <div id="contact-panel">
+    <button id="contact-close" aria-label="Cerrar">&times;</button>
+    <p class="c-label">Contacto</p>
+    <p class="c-name">Jordi Montejo</p>
+    <div class="c-rule"></div>
+    <a id="contact-email" href="#"></a>
+    <div class="c-actions">
+      <button id="contact-copy" type="button">Copiar correo</button>
+      <a id="contact-write" href="#">Escribir</a>
+    </div>
+  </div>
+</div>
+
 <script>
 (function () {
   'use strict';
@@ -417,13 +522,14 @@
   var TEXT = PHOTOS.length; /* index of the presentation cell */
   /* Cell aspect (w/h): near square, tall enough for the portrait on top
      and the name block below to breathe. */
-  var ASPECTS = PHOTOS.map(function (p) { return p.a; }).concat([0.97]);
+  var ASPECTS = PHOTOS.map(function (p) { return p.a; }).concat([0.90]);
   var N = ASPECTS.length;
 
   var stage = document.getElementById('stage');
   var topbar = document.getElementById('topbar');
   var disc = document.getElementById('disc');
   var lightbox = document.getElementById('lightbox');
+  var contact = document.getElementById('contact');
   var lbImg = document.getElementById('lb-img');
   var lbVideo = document.getElementById('lb-video');
   var lbCount = document.getElementById('lb-count');
@@ -478,13 +584,13 @@
   });
   var titleCell = document.createElement('div');
   titleCell.id = 'title-cell';
-  titleCell.setAttribute('aria-hidden', 'true');
   titleCell.innerHTML =
     '<div class="t-photo"><img src="assets/jordi-montejo.jpg" alt="" draggable="false" decoding="async" /></div>' +
     '<div class="t-text">' +
       '<p class="t-name">Jordi Montejo</p>' +
       '<div class="t-rule"></div>' +
       '<p class="t-foot">fotografía</p>' +
+      '<button class="t-contact" type="button">Contacto</button>' +
     '</div>';
   stage.appendChild(titleCell);
   els.push(titleCell);
@@ -679,6 +785,7 @@
   var holding = false;    /* pointer down: freeze so the tap target stays put */
   var dragging = false;
   var lbOpen = false;
+  var contactOpen = false;
 
   /* Mouse position, shared by the steering and the cursor disc.
      mouseSeen is mouse/pen only, so touch never steers. */
@@ -737,7 +844,7 @@
                      curX[k] + itemW[k] > 0 &&
                      curY[k] < window.innerHeight &&
                      curY[k] + itemH[k] > 0;
-      if (!lbOpen && !reduced && onScreen) {
+      if (!lbOpen && !contactOpen && !reduced && onScreen) {
         if (vid.paused) {
           var pr = vid.play();
           if (pr && pr.catch) pr.catch(function () {});
@@ -755,7 +862,7 @@
     var dt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
 
-    if (!lbOpen) {
+    if (!lbOpen && !contactOpen) {
       /* Steer the velocity vector towards its target with inertia.
          While the pointer is held the offsets stay frozen (so a tap
          target doesn't slide away) but the velocity still settles,
@@ -796,6 +903,11 @@
           }
         }
       }
+      var cardFull = curX[TEXT] >= 0 && curY[TEXT] >= 0 &&
+                     curX[TEXT] + itemW[TEXT] <= vw &&
+                     curY[TEXT] + itemH[TEXT] <= vh;
+      var contactBtn = titleCell.querySelector('.t-contact');
+      if (contactBtn) contactBtn.tabIndex = cardFull && !contactOpen ? 0 : -1;
       syncPreview();
     }
 
@@ -813,7 +925,7 @@
         hoverCheck = 0;
         var el = document.elementFromPoint(mouseX, mouseY);
         var clickable = el && el.closest
-          ? el.closest('#links a, #lb-close, #lb-prev, #lb-next, #lb-video') : null;
+          ? el.closest('#links a, #lb-close, #lb-prev, #lb-next, #lb-video, .t-contact, #contact button, #contact a') : null;
         /* Photos drifting behind the top bar don't count as hovered. */
         if (!clickable && mouseY > topbar.offsetHeight && el && el.closest) {
           clickable = el.closest('figure.photo');
@@ -830,7 +942,7 @@
   /* ---------- Wheel: impulse along the saved heading, which then
      melts back into that same heading at base speed ---------- */
   window.addEventListener('wheel', function (e) {
-    if (lbOpen || e.ctrlKey) return;
+    if (lbOpen || contactOpen || e.ctrlKey) return;
     e.preventDefault();
     var scale = e.deltaMode === 1 ? 16 : 1;
     var impulse = (e.deltaY - e.deltaX) * scale * 1.8;
@@ -845,7 +957,7 @@
   var downX = 0, downY = 0, dragVelX = 0, dragVelY = 0, suppressClick = false;
 
   stage.addEventListener('pointerdown', function (e) {
-    if (activePointer !== null || lbOpen) return;
+    if (activePointer !== null || lbOpen || contactOpen) return;
     activePointer = e.pointerId;
     holding = true; dragging = false;
     downX = lastPX = e.clientX; downY = lastPY = e.clientY;
@@ -985,14 +1097,76 @@
     if (inView[current]) els[current].focus();
   }
 
+  /* ---------- Contact: reveal the address only on demand ---------- */
+  var contactBtn = titleCell.querySelector('.t-contact');
+  var contactEmail = document.getElementById('contact-email');
+  var contactWrite = document.getElementById('contact-write');
+  var contactCopy = document.getElementById('contact-copy');
+  var contactClose = document.getElementById('contact-close');
+  function assembledEmail() {
+    return atob('am9yZGltb250ZWpvLmFydGU=' ) + atob('QGdtYWlsLmNvbQ==');
+  }
+  function openContact() {
+    var email = assembledEmail();
+    contactEmail.textContent = email;
+    contactEmail.href = 'mailto:' + email;
+    contactWrite.href = 'mailto:' + email;
+    contactCopy.textContent = 'Copiar correo';
+    contact.classList.add('open');
+    contactOpen = true;
+    stage.inert = true;
+    syncPreview();
+    contactClose.focus();
+  }
+  function closeContact() {
+    contact.classList.remove('open');
+    contactOpen = false;
+    stage.inert = false;
+    syncPreview();
+    velX = Math.cos(heading) * baseSpeed();
+    velY = Math.sin(heading) * baseSpeed();
+    if (contactBtn.tabIndex >= 0) contactBtn.focus();
+  }
+  if (contactBtn) {
+    contactBtn.addEventListener('pointerdown', function (e) {
+      e.stopPropagation();
+    });
+    contactBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!suppressClick) openContact();
+    });
+  }
+  contact.addEventListener('click', function (e) {
+    if (e.target === contact) closeContact();
+  });
+  contactClose.addEventListener('click', closeContact);
+  contactCopy.addEventListener('click', function () {
+    var email = assembledEmail();
+    function done() {
+      contactCopy.textContent = 'Copiado';
+      setTimeout(function () { contactCopy.textContent = 'Copiar correo'; }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(email).then(done, function () {});
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = email;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) {}
+      ta.remove();
+    }
+  });
+
   stage.addEventListener('click', function (e) {
-    if (suppressClick || lbOpen) return;
+    if (suppressClick || lbOpen || contactOpen) return;
     var fig = e.target.closest ? e.target.closest('figure.photo') : null;
     if (fig) openLightbox(+fig.getAttribute('data-index'));
   });
 
   stage.addEventListener('keydown', function (e) {
-    if (lbOpen || (e.key !== 'Enter' && e.key !== ' ')) return;
+    if (lbOpen || contactOpen || (e.key !== 'Enter' && e.key !== ' ')) return;
     var fig = e.target.closest ? e.target.closest('figure.photo') : null;
     if (fig) {
       e.preventDefault();
@@ -1018,6 +1192,10 @@
     e.stopPropagation(); show(current + 1);
   });
   window.addEventListener('keydown', function (e) {
+    if (contactOpen) {
+      if (e.key === 'Escape') closeContact();
+      return;
+    }
     if (!lbOpen) return;
     if (e.key === 'Escape') {
       /* Escape first leaves fullscreen, only then the lightbox. */
