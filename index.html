@@ -747,8 +747,9 @@
   function layout() {
     var vw = window.innerWidth, vh = window.innerHeight;
     GAP = vw < 640 ? 20 : 24;
-    /* Larger photos, fewer columns: ~3 across on desktop, ~2 on mobile. */
-    var cw = vw < 640 ? vw * 0.60 : Math.max(300, Math.min(600, vw * 0.36));
+    /* With 57 works the photos travel a touch smaller than before
+       (~15%): more of the set is on screen at once, still large. */
+    var cw = vw < 640 ? vw * 0.54 : Math.max(260, Math.min(510, vw * 0.31));
     var part, ncols, colW, maxW, maxH, i, c;
     for (i = 0; i < 40; i++) {
       ncols = Math.floor((vw + cw) / (cw + GAP)) + 1;
