@@ -477,7 +477,7 @@
 (function () {
   'use strict';
 
-  /* 56 works: 54 photos (file, aspect w/h) and two videos. The
+  /* 57 works: 54 photos (file, aspect w/h) and three videos. The
      five night photos in black and white (noche-*.jpg) are mixed
      through the set rather than grouped; the cathedral at night and
      the rainy bus shelter carry big:true so they travel in the wide
@@ -485,7 +485,7 @@
      (preview + poster); the full film with sound (full) only loads
      in the lightbox. Plus one presentation cell (portrait + name)
      that travels with the collage like another work but is not part
-     of the 36: no lightbox, no counter. */
+     of the 57: no lightbox, no counter. */
   var PHOTOS = [
     {f:'DSCF0968.jpg',a:1.5004},
     {f:'corredor-mar.jpg',a:1.3333,big:true},
@@ -509,6 +509,7 @@
     {f:'MG_6606.jpg',a:1.4998},
     {f:'noche-marquesina.jpg',a:1.5006,big:true},
     {f:'DSCF0628.jpg',a:1.5000,big:true},
+    {v:true,preview:'video-tarragona-preview.mp4',full:'video-tarragona.mp4',poster:'video-tarragona-poster.jpg',a:0.5625},
     {f:'torre-noche.jpg',a:1.5004},
     {f:'DSF7225.jpg',a:0.6667},
     {f:'DSCF0485.jpg',a:1.5004},
@@ -564,7 +565,7 @@
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
-  /* Build the 54 photo figures and the two video figures once, plus the
+  /* Build the 54 photo figures and the three video figures once, plus the
      title cell. Nothing is cloned. */
   var previewVideos = [];
   var els = PHOTOS.map(function (p, i) {
@@ -654,7 +655,9 @@
      those wide columns, so they always travel large too. None of
      the pinned works is moved by the search. */
   function isPinned(k) {
-    return k === TEXT || !!(PHOTOS[k] && (PHOTOS[k].v || PHOTOS[k].big));
+    /* Landscape films pin to wide columns; a vertical film travels
+       like a tall photo, or it would tower over the collage. */
+    return k === TEXT || !!(PHOTOS[k] && ((PHOTOS[k].v && PHOTOS[k].a >= 1) || PHOTOS[k].big));
   }
   function partition(ncols, cw, factors) {
     function ph(k, c) { return cw * factors[c] / ASPECTS[k]; }
@@ -669,7 +672,8 @@
     for (c = 0; c < ncols; c++) if (c !== wide) byWidth.push(c);
     byWidth.sort(function (x, y) { return factors[y] - factors[x]; });
     if (!byWidth.length) byWidth = [wide];
-    VIDEOS.forEach(function (videoIndex, vi) {
+    VIDEOS.filter(function (k) { return PHOTOS[k].a >= 1; })
+    .forEach(function (videoIndex, vi) {
       var vcol = byWidth[Math.min(vi, byWidth.length - 1)];
       videoCols.push(vcol);
       cols[vcol].push(videoIndex); sums[vcol] += ph(videoIndex, vcol);
