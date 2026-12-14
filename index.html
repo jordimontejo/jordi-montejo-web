@@ -639,6 +639,11 @@
   var curX = new Array(N), curY = new Array(N);
   var inView = new Array(PHOTOS.length);
 
+  /* Fresh seed on every page load: each visit shuffles the collage
+     into a new arrangement. Fixed for the life of the page, so a
+     window resize reflows the same arrangement instead of dealing
+     a new one. */
+  var LAYOUT_SEED = (Math.random() * 2147483647) | 0;
   function mulberry32(seed) {
     return function () {
       seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
@@ -686,9 +691,15 @@
       var bc = bigCols[Math.min(bigSeen++, bigCols.length - 1)];
       cols[bc].push(k); sums[bc] += ph(k, bc);
     });
+    var jitterRng = mulberry32(LAYOUT_SEED ^ 0x9e3779b9);
+    var jitter = PHOTOS.map(function () { return jitterRng() * 0.35; });
     var order = PHOTOS.map(function (_, k) { return k; })
       .filter(function (k) { return !isPinned(k); })
-      .sort(function (x, y) { return ASPECTS[x] - ASPECTS[y]; }); /* tallest first */
+      /* Tallest first, with a per-load jitter so which column each
+         photo lands in also changes from visit to visit. */
+      .sort(function (x, y) {
+        return (ASPECTS[x] + jitter[x]) - (ASPECTS[y] + jitter[y]);
+      });
     order.forEach(function (k) {
       var lo = 0;
       for (c = 1; c < ncols; c++) {
@@ -767,7 +778,7 @@
       cw *= 1.07;
     }
     padX = maxW; padY = maxH;
-    var rng = mulberry32(1234);
+    var rng = mulberry32(LAYOUT_SEED);
     var x0 = 0;
     for (c = 0; c < ncols; c++) {
       var col = part.cols[c].slice();
