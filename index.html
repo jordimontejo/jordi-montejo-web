@@ -397,6 +397,8 @@
     top: 50%; transform: translateY(-50%);
     width: 52px; height: 72px;
     font-size: 44px; line-height: 1;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
   #lb-prev { left: 6px; }
   #lb-next { right: 6px; }
@@ -1055,6 +1057,7 @@
       }
     } catch (e) { /* already out */ }
   }
+  var lbHolding = false; /* rapid hold-to-scrub through the works */
   function show(i) {
     current = mod(i, PHOTOS.length);
     var p = PHOTOS[current];
@@ -1066,10 +1069,16 @@
       lbImg.hidden = true;
       lbVideo.hidden = false;
       lbVideo.poster = 'assets/' + p.poster;
-      lbVideo.src = 'assets/' + p.full;
-      lbVideo.muted = false;
-      var pr = lbVideo.play();
-      if (pr && pr.catch) pr.catch(function () {});
+      if (lbHolding) {
+        /* Scrubbing past a film: poster only, never load the full
+           file until the visitor actually lands on it. */
+        stopLbVideo();
+      } else {
+        lbVideo.src = 'assets/' + p.full;
+        lbVideo.muted = false;
+        var pr = lbVideo.play();
+        if (pr && pr.catch) pr.catch(function () {});
+      }
     } else {
       exitVideoFullscreen(); /* a photo never inherits the film's screen */
       stopLbVideo();
@@ -1092,6 +1101,7 @@
     else document.getElementById('lb-close').focus();
   }
   function closeLightbox() {
+    if (typeof stopHold === 'function') stopHold();
     exitVideoFullscreen();
     stopLbVideo();
     lightbox.classList.remove('open');
@@ -1190,12 +1200,51 @@
   document.getElementById('lb-close').addEventListener('click', function (e) {
     e.stopPropagation(); closeLightbox();
   });
-  document.getElementById('lb-prev').addEventListener('click', function (e) {
-    e.stopPropagation(); show(current - 1);
-  });
-  document.getElementById('lb-next').addEventListener('click', function (e) {
-    e.stopPropagation(); show(current + 1);
-  });
+  /* Tap steps once; holding an arrow scrubs through the works,
+     accelerating, and stops on whichever work it lands on. */
+  var holdTimer = null, holdPointer = null, holdHandledAt = 0;
+  function stopHold() {
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+    if (holdPointer !== null) {
+      holdPointer = null;
+      lbHolding = false;
+      holdHandledAt = performance.now();
+      if (lbOpen && PHOTOS[current].v) show(current); /* now play it */
+    }
+  }
+  function bindHold(btn, dir) {
+    btn.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (holdPointer !== null) return;
+      holdPointer = e.pointerId;
+      lbHolding = true;
+      try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+      show(current + dir);
+      var delay = 240;
+      (function repeat(wait) {
+        holdTimer = setTimeout(function () {
+          if (holdPointer === null) return;
+          show(current + dir);
+          delay = Math.max(75, delay * 0.82);
+          repeat(delay);
+        }, wait);
+      })(380);
+    });
+    btn.addEventListener('pointerup', function (e) {
+      e.stopPropagation(); stopHold();
+    });
+    btn.addEventListener('pointercancel', stopHold);
+    btn.addEventListener('lostpointercapture', stopHold);
+    btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      /* Pointer taps already stepped on pointerdown; only keyboard
+         activation (no pointer) steps here. */
+      if (performance.now() - holdHandledAt > 350) show(current + dir);
+    });
+  }
+  bindHold(document.getElementById('lb-prev'), -1);
+  bindHold(document.getElementById('lb-next'), 1);
   window.addEventListener('keydown', function (e) {
     if (contactOpen) {
       if (e.key === 'Escape') closeContact();
