@@ -477,7 +477,7 @@
 (function () {
   'use strict';
 
-  /* 38 works: 36 photos (file, aspect w/h) and two videos. The
+  /* 48 works: 46 photos (file, aspect w/h) and two videos. The
      five night photos in black and white (noche-*.jpg) are mixed
      through the set rather than grouped; the cathedral at night and
      the rainy bus shelter carry big:true so they travel in the wide
@@ -489,6 +489,7 @@
   var PHOTOS = [
     {f:'DSCF0968.jpg',a:1.5004},
     {f:'DSCF0026_copia.jpg',a:1.5000},
+    {f:'DSCF0033.jpg',a:1.4998},
     {f:'atardecer-siluetas.jpg',a:1.5004,big:true},
     {f:'noche-catedral.jpg',a:1.5006,big:true},
     {f:'DSCF0028_copia.jpg',a:0.6667},
@@ -497,30 +498,39 @@
     {f:'DSCF0058_copy.jpg',a:1.5000},
     {f:'noche-escaleras.jpg',a:0.6664},
     {f:'DSCF0106_copia.jpg',a:1.5000},
+    {f:'DSCF0708.jpg',a:1.4998,big:true},
     {f:'DSCF0213.jpg',a:1.5004},
     {f:'castells-tarragona.jpg',a:0.6667},
     {f:'DSCF0155_copia.jpg',a:1.4996},
     {f:'DSCF0158_copia.jpg',a:1.5005},
+    {f:'MG_6606.jpg',a:1.4998},
     {f:'noche-marquesina.jpg',a:1.5006,big:true},
     {f:'torre-noche.jpg',a:1.5004},
+    {f:'DSF7225.jpg',a:0.6667},
     {f:'DSCF0485.jpg',a:1.5004},
     {f:'DSCF0161-5788d34c.jpg',a:1.7220},
     {v:true,preview:'video-moll-preview.mp4',full:'video-moll.mp4',poster:'video-moll-poster.jpg',a:1.7778},
     {f:'DSCF0089.jpg',a:1.5004},
+    {f:'DSF6562.jpg',a:0.6667},
     {f:'noche-arco.jpg',a:1.5006},
     {f:'DSCF0217_copy.jpg',a:1.5002},
+    {f:'DSF5719.jpg',a:0.6670},
     {f:'DSCF0307.jpg',a:0.6667},
     {f:'DSCF0324.jpg',a:1.4998},
+    {f:'DSF4128.jpg',a:1.4973,big:true},
     {f:'sombra_ventana.jpg',a:0.6665},
     {f:'noche-esquina.jpg',a:0.6664},
     {f:'siluetas-niebla.jpg',a:0.6664},
     {f:'DSCF0405.jpg',a:1.5003},
+    {f:'DSF3341.jpg',a:0.6666},
     {f:'estrella-navidad.jpg',a:0.8000},
     {f:'DSCF0514_copy.jpg',a:0.6661},
     {f:'DSCF0561_copia.jpg',a:1.5000},
+    {f:'DSF1758.jpg',a:1.7768},
     {f:'DSCF0623_copy.jpg',a:1.5003},
     {f:'DSCF0282.jpg',a:1.5004},
     {f:'DSCF0786_copia.jpg',a:1.5000},
+    {f:'DSF1998.jpg',a:1.5002},
     {f:'DSCF0988.jpg',a:1.4998},
     {f:'galeria-siluetas.jpg',a:1.4988},
     {f:'DSCF1672_copia.jpg',a:1.4996},
@@ -546,7 +556,7 @@
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
-  /* Build the 36 photo figures and the two video figures once, plus the
+  /* Build the 46 photo figures and the two video figures once, plus the
      title cell. Nothing is cloned. */
   var previewVideos = [];
   var els = PHOTOS.map(function (p, i) {
