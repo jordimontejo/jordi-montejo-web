@@ -343,13 +343,22 @@
   /* The wrapper shrink-wraps the work in the lightbox. */
   #lb-media-wrap {
     position: relative;
-    display: flex; align-items: center; justify-content: center;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
     max-width: min(90vw, 1500px);
-    max-height: 80dvh;
+    max-height: 92dvh;
+  }
+  /* One quiet line under the work, only in the lightbox. */
+  #lb-caption {
+    margin: 16px 0 0;
+    font-family: var(--serif);
+    font-size: 16px; font-style: italic; font-weight: 400;
+    letter-spacing: 0.01em; text-align: center;
+    color: var(--ink-soft);
   }
   #lb-img, #lb-video {
     max-width: min(90vw, 1500px);
-    max-height: 80dvh;
+    max-height: calc(92dvh - 56px);
     object-fit: contain;
     display: block;
     box-shadow: 0 2px 6px rgba(20, 19, 16, 0.06),
@@ -409,8 +418,9 @@
   @media (max-width: 760px) {
     /* Leave a clear strip under the work for the previous/next
        controls, so they never sit on top of the photo. */
-    #lb-media-wrap { max-width: 94vw; max-height: min(70dvh, calc(100dvh - 170px)); }
-    #lb-img, #lb-video { max-width: 94vw; max-height: min(70dvh, calc(100dvh - 170px)); }
+    #lb-media-wrap { max-width: 94vw; max-height: calc(100dvh - 120px); }
+    #lb-img, #lb-video { max-width: 94vw; max-height: min(64dvh, calc(100dvh - 230px)); }
+    #lb-caption { font-size: 15px; margin-top: 12px; }
     #lb-brand { left: 18px; font-size: 16px; }
     #lb-count { right: 18px; }
     #lb-prev, #lb-next {
@@ -450,6 +460,7 @@
     <video id="lb-video" controls playsinline preload="none"
            poster="assets/video-mar-poster.jpg" hidden
            aria-label="Vídeo de Jordi Montejo"></video>
+    <p id="lb-caption"></p>
   </div>
   <p class="lb-label" id="lb-brand">Jordi Montejo</p>
   <button id="lb-close" aria-label="Cerrar">&times;</button>
@@ -487,63 +498,63 @@
      that travels with the collage like another work but is not part
      of the 57: no lightbox, no counter. */
   var PHOTOS = [
-    {f:'DSCF0968.jpg',a:1.5004},
-    {f:'corredor-mar.jpg',a:1.3333,big:true},
-    {f:'DSCF0026_copia.jpg',a:1.5000},
-    {f:'DSCF0033.jpg',a:1.4998},
-    {f:'atardecer-siluetas.jpg',a:1.5004,big:true},
-    {f:'noche-catedral.jpg',a:1.5006,big:true},
-    {f:'MG_5157.jpg',a:1.4996},
-    {f:'DSCF0028_copia.jpg',a:0.6667},
-    {f:'DSCF0038_copy.jpg',a:0.6667},
-    {f:'DSCF0044_copia.jpg',a:1.5005},
-    {f:'DSCF0058_copy.jpg',a:1.5000},
-    {f:'noche-escaleras.jpg',a:0.6664},
-    {f:'DSCF0106_copia.jpg',a:1.5000},
-    {f:'DSCF0708.jpg',a:1.4998,big:true},
-    {f:'DSCF0213.jpg',a:1.5004},
-    {f:'castells-tarragona.jpg',a:0.6667},
-    {f:'DSCF0368.jpg',a:1.4996},
-    {f:'DSCF0155_copia.jpg',a:1.4996},
-    {f:'DSCF0158_copia.jpg',a:1.5005},
-    {f:'MG_6606.jpg',a:1.4998},
-    {f:'noche-marquesina.jpg',a:1.5006,big:true},
-    {f:'DSCF0628.jpg',a:1.5000,big:true},
-    {v:true,preview:'video-tarragona-preview.mp4',full:'video-tarragona.mp4',poster:'video-tarragona-poster.jpg',a:0.5625},
-    {f:'torre-noche.jpg',a:1.5004},
-    {f:'DSF7225.jpg',a:0.6667},
-    {f:'DSCF0485.jpg',a:1.5004},
-    {f:'DSCF0161-5788d34c.jpg',a:1.7220},
-    {v:true,preview:'video-moll-preview.mp4',full:'video-moll.mp4',poster:'video-moll-poster.jpg',a:1.7778},
-    {f:'DSCF0089.jpg',a:1.5004},
-    {f:'DSCF0314.jpg',a:1.4998},
-    {f:'DSF6562.jpg',a:0.6667},
-    {f:'noche-arco.jpg',a:1.5000},
-    {f:'DSCF0217_copy.jpg',a:1.5002},
-    {f:'DSF5719.jpg',a:0.6670},
-    {f:'DSCF0307.jpg',a:0.6667},
-    {f:'DSCF0324.jpg',a:1.4998},
-    {f:'DSF4128.jpg',a:1.4973,big:true},
-    {f:'sombra_ventana.jpg',a:0.6665},
-    {f:'DSCF9880.jpg',a:1.4998},
-    {f:'noche-esquina.jpg',a:0.6664},
-    {f:'siluetas-niebla.jpg',a:0.6664},
-    {f:'DSCF0405.jpg',a:1.5003},
-    {f:'DSF3341.jpg',a:0.6666},
-    {f:'DSCF0346_copia.jpg',a:1.4998,big:true},
-    {f:'estrella-navidad.jpg',a:0.8000},
-    {f:'DSCF0514_copy.jpg',a:0.6661},
-    {f:'DSCF0561_copia.jpg',a:1.5000},
-    {f:'DSF1758.jpg',a:1.7768},
-    {f:'DSCF0623_copy.jpg',a:1.5003},
-    {f:'DSCF0282.jpg',a:1.5004},
-    {f:'DSCF0786_copia.jpg',a:1.5000},
-    {f:'DSF1998.jpg',a:1.5002},
-    {f:'DSCF0988.jpg',a:1.4998},
-    {f:'galeria-siluetas.jpg',a:1.4988},
-    {f:'balco-color.jpg',a:1.6197},
-    {f:'DSCF1672_copia.jpg',a:1.4996},
-    {v:true,preview:'video-mar-preview.mp4',full:'video-mar.mp4',poster:'video-mar-poster.jpg',a:1.7778}
+    {f:'DSCF0968.jpg',a:1.5004,t:'Bajo la sábana, el escenario en silencio'},
+    {f:'corredor-mar.jpg',a:1.3333,big:true,t:'Correr hacia la luz del mar'},
+    {f:'DSCF0026_copia.jpg',a:1.5000,t:'El acueducto al caer la tarde'},
+    {f:'DSCF0033.jpg',a:1.4998,t:'Una silueta en el callejón'},
+    {f:'atardecer-siluetas.jpg',a:1.5004,big:true,t:'Siluetas contra el último sol'},
+    {f:'noche-catedral.jpg',a:1.5006,big:true,t:'La catedral en la noche'},
+    {f:'MG_5157.jpg',a:1.4996,t:'Correfoc: lluvia de chispas'},
+    {f:'DSCF0028_copia.jpg',a:0.6667,t:'Geometría de cristal'},
+    {f:'DSCF0038_copy.jpg',a:0.6667,t:'La casa entre el río y la montaña'},
+    {f:'DSCF0044_copia.jpg',a:1.5005,t:'El anfiteatro al anochecer'},
+    {f:'DSCF0058_copy.jpg',a:1.5000,t:'Mirar hacia arriba'},
+    {f:'noche-escaleras.jpg',a:0.6664,t:'Escaleras de piedra, luz de farola'},
+    {f:'DSCF0106_copia.jpg',a:1.5000,t:'El claustro en penumbra'},
+    {f:'DSCF0708.jpg',a:1.4998,big:true,t:'Caballo y jinete, en barrido'},
+    {f:'DSCF0213.jpg',a:1.5004,t:'El dálmata entre la gente'},
+    {f:'castells-tarragona.jpg',a:0.6667,t:'Castells en Tarragona'},
+    {f:'DSCF0368.jpg',a:1.4996,t:'La danza del dragón'},
+    {f:'DSCF0155_copia.jpg',a:1.4996,t:'Siluetas tras el plástico'},
+    {f:'DSCF0158_copia.jpg',a:1.5005,t:'La muralla sobre el mar'},
+    {f:'MG_6606.jpg',a:1.4998,t:'Flores en blanco y negro'},
+    {f:'noche-marquesina.jpg',a:1.5006,big:true,t:'Esperar bajo la lluvia'},
+    {f:'DSCF0628.jpg',a:1.5000,big:true,t:'La calavera pintada'},
+    {v:true,preview:'video-tarragona-preview.mp4',full:'video-tarragona.mp4',poster:'video-tarragona-poster.jpg',a:0.5625,t:'Tarragona de noche'},
+    {f:'torre-noche.jpg',a:1.5004,t:'La torre entre las piedras'},
+    {f:'DSF7225.jpg',a:0.6667,t:'Bajar las escaleras con el perro'},
+    {f:'DSCF0485.jpg',a:1.5004,t:'El aro azul'},
+    {f:'DSCF0161-5788d34c.jpg',a:1.7220,t:'La ciudad al atardecer, con pájaros'},
+    {v:true,preview:'video-moll-preview.mp4',full:'video-moll.mp4',poster:'video-moll-poster.jpg',a:1.7778,t:'Moll de costa, Tarragona'},
+    {f:'DSCF0089.jpg',a:1.5004,t:'La línea amarilla'},
+    {f:'DSCF0314.jpg',a:1.4998,t:'Mirar los cuadros'},
+    {f:'DSF6562.jpg',a:0.6667,t:'La campana'},
+    {f:'noche-arco.jpg',a:1.5000,t:'El arco, la persona y el perro'},
+    {f:'DSCF0217_copy.jpg',a:1.5002,t:'Caminos al atardecer'},
+    {f:'DSF5719.jpg',a:0.6670,t:'Reflejos sobre las ruinas'},
+    {f:'DSCF0307.jpg',a:0.6667,t:'Rojo contra el cielo'},
+    {f:'DSCF0324.jpg',a:1.4998,t:'El penitente'},
+    {f:'DSF4128.jpg',a:1.4973,big:true,t:'El surfista corre al mar'},
+    {f:'sombra_ventana.jpg',a:0.6665,t:'Luz al fondo del callejón'},
+    {f:'DSCF9880.jpg',a:1.4998,t:'El tiovivo de noche'},
+    {f:'noche-esquina.jpg',a:0.6664,t:'Ventanas encendidas'},
+    {f:'siluetas-niebla.jpg',a:0.6664,t:'Siluetas tras el cristal empañado'},
+    {f:'DSCF0405.jpg',a:1.5003,t:'La desembocadura bajo las nubes'},
+    {f:'DSF3341.jpg',a:0.6666,t:'Reflejo en el charco'},
+    {f:'DSCF0346_copia.jpg',a:1.4998,big:true,t:'El árbol ardiendo'},
+    {f:'estrella-navidad.jpg',a:0.8000,t:'La estrella de Navidad'},
+    {f:'DSCF0514_copy.jpg',a:0.6661,t:'Los chopos al atardecer'},
+    {f:'DSCF0561_copia.jpg',a:1.5000,t:'La feria en la tormenta'},
+    {f:'DSF1758.jpg',a:1.7768,t:'El edificio abandonado'},
+    {f:'DSCF0623_copy.jpg',a:1.5003,t:'Neón verde'},
+    {f:'DSCF0282.jpg',a:1.5004,t:'El claustro gótico'},
+    {f:'DSCF0786_copia.jpg',a:1.5000,t:'La noria de noche'},
+    {f:'DSF1998.jpg',a:1.5002,t:'Silueta urbana'},
+    {f:'DSCF0988.jpg',a:1.4998,t:'A galope'},
+    {f:'galeria-siluetas.jpg',a:1.4988,t:'Mirar fotografías'},
+    {f:'balco-color.jpg',a:1.6197,t:'El balcón frente al mar'},
+    {f:'DSCF1672_copia.jpg',a:1.4996,t:'Alrededor del fuego'},
+    {v:true,preview:'video-mar-preview.mp4',full:'video-mar.mp4',poster:'video-mar-poster.jpg',a:1.7778,t:'El mar entre las rocas'}
   ];
   var VIDEOS = PHOTOS.map(function (p, i) { return p.v ? i : -1; })
     .filter(function (i) { return i !== -1; }); /* video work indices */
@@ -561,6 +572,7 @@
   var lbImg = document.getElementById('lb-img');
   var lbVideo = document.getElementById('lb-video');
   var lbCount = document.getElementById('lb-count');
+  var lbCaption = document.getElementById('lb-caption');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -1096,6 +1108,7 @@
     current = mod(i, PHOTOS.length);
     var p = PHOTOS[current];
     lbCount.textContent = pad(current + 1) + ' / ' + PHOTOS.length;
+    lbCaption.textContent = p.t || '';
     if (p.v) {
       /* The full film, with sound, from the beginning. The tap that
          opened it is the gesture browsers require for sound; if one
