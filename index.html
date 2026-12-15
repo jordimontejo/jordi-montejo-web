@@ -343,22 +343,13 @@
   /* The wrapper shrink-wraps the work in the lightbox. */
   #lb-media-wrap {
     position: relative;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
+    display: flex; align-items: center; justify-content: center;
     max-width: min(90vw, 1500px);
-    max-height: 92dvh;
-  }
-  /* One quiet line under the work, only in the lightbox. */
-  #lb-caption {
-    margin: 16px 0 0;
-    font-family: var(--serif);
-    font-size: 16px; font-style: italic; font-weight: 400;
-    letter-spacing: 0.01em; text-align: center;
-    color: var(--ink-soft);
+    max-height: 80dvh;
   }
   #lb-img, #lb-video {
     max-width: min(90vw, 1500px);
-    max-height: calc(92dvh - 56px);
+    max-height: 80dvh;
     object-fit: contain;
     display: block;
     box-shadow: 0 2px 6px rgba(20, 19, 16, 0.06),
@@ -418,9 +409,8 @@
   @media (max-width: 760px) {
     /* Leave a clear strip under the work for the previous/next
        controls, so they never sit on top of the photo. */
-    #lb-media-wrap { max-width: 94vw; max-height: calc(100dvh - 120px); }
-    #lb-img, #lb-video { max-width: 94vw; max-height: min(64dvh, calc(100dvh - 230px)); }
-    #lb-caption { font-size: 15px; margin-top: 12px; }
+    #lb-media-wrap { max-width: 94vw; max-height: min(70dvh, calc(100dvh - 170px)); }
+    #lb-img, #lb-video { max-width: 94vw; max-height: min(70dvh, calc(100dvh - 170px)); }
     #lb-brand { left: 18px; font-size: 16px; }
     #lb-count { right: 18px; }
     #lb-prev, #lb-next {
@@ -460,7 +450,6 @@
     <video id="lb-video" controls playsinline preload="none"
            poster="assets/video-mar-poster.jpg" hidden
            aria-label="Vídeo de Jordi Montejo"></video>
-    <p id="lb-caption"></p>
   </div>
   <p class="lb-label" id="lb-brand">Jordi Montejo</p>
   <button id="lb-close" aria-label="Cerrar">&times;</button>
@@ -573,7 +562,6 @@
   var lbImg = document.getElementById('lb-img');
   var lbVideo = document.getElementById('lb-video');
   var lbCount = document.getElementById('lb-count');
-  var lbCaption = document.getElementById('lb-caption');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -1109,7 +1097,6 @@
     current = mod(i, PHOTOS.length);
     var p = PHOTOS[current];
     lbCount.textContent = pad(current + 1) + ' / ' + PHOTOS.length;
-    lbCaption.textContent = p.t || '';
     if (p.v) {
       /* The full film, with sound, from the beginning. The tap that
          opened it is the gesture browsers require for sound; if one
