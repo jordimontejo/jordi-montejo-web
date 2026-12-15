@@ -488,7 +488,7 @@
 (function () {
   'use strict';
 
-  /* 57 works: 54 photos (file, aspect w/h) and three videos. The
+  /* 58 works: 54 photos (file, aspect w/h) and four videos. The
      five night photos in black and white (noche-*.jpg) are mixed
      through the set rather than grouped; the cathedral at night and
      the rainy bus shelter carry big:true so they travel in the wide
@@ -496,7 +496,7 @@
      (preview + poster); the full film with sound (full) only loads
      in the lightbox. Plus one presentation cell (portrait + name)
      that travels with the collage like another work but is not part
-     of the 57: no lightbox, no counter. */
+     of the 58: no lightbox, no counter. */
   var PHOTOS = [
     {f:'DSCF0968.jpg',a:1.5004,t:'Poseída'},
     {f:'corredor-mar.jpg',a:1.3333,big:true,t:'Correr hacia la luz del mar'},
@@ -553,6 +553,7 @@
     {f:'DSCF0988.jpg',a:1.4998,t:'A galope'},
     {f:'galeria-siluetas.jpg',a:1.4988,t:'Mirar fotografías'},
     {f:'balco-color.jpg',a:1.6197,t:'El balcón frente al mar'},
+    {v:true,preview:'video-balco-preview.mp4',full:'video-balco.mp4',poster:'video-balco-poster.jpg',a:1.7778,t:'El Balcó al atardecer'},
     {f:'DSCF1672_copia.jpg',a:1.4996,t:'Alrededor del fuego'},
     {v:true,preview:'video-mar-preview.mp4',full:'video-mar.mp4',poster:'video-mar-poster.jpg',a:1.7778,t:'El mar entre las rocas'}
   ];
@@ -577,7 +578,7 @@
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
-  /* Build the 54 photo figures and the three video figures once, plus the
+  /* Build the 54 photo figures and the four video figures once, plus the
      title cell. Nothing is cloned. */
   var previewVideos = [];
   var els = PHOTOS.map(function (p, i) {
